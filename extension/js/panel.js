@@ -1,7 +1,9 @@
 // Панель настроек. Поля формы называются так же, как ключи настроек.
 import { settings, save, onSettings } from './settings.js';
 import { $, h } from './ui.js';
-import { allFolders, linksIn, nodeOf, showNode, shownFolders, titleOf, toggleFolder } from './bookmarks.js';
+import {
+  VISITED, allFolders, groupTitle, hideGroup, linksIn, nodeOf, showGroup, showNode, shownFolders, titleOf,
+} from './bookmarks.js';
 import { onBookmarks } from './groups.js';
 import { hiddenSiteName, showSite } from './visited.js';
 import { setPhoto, removePhoto } from './photo.js';
@@ -30,7 +32,9 @@ function fillHidden() {
     h('span', { className: 'label', title }, title),
     h('span', { className: 'note' }, note),
     h('button', { type: 'button', className: 'button', 'aria-label': `Вернуть «${title}»`, onclick: restore }, 'Вернуть'));
+  const groups = [...(settings.sites ? [] : [VISITED]), ...settings.hiddenGroups.filter(nodeOf)];
   const rows = [
+    ...groups.map((id) => row(groupTitle(id), 'группа', () => showGroup(id))),
     ...settings.hiddenSites.map((url) => row(hiddenSiteName(url), 'сайт', () => showSite(url))),
     ...settings.hiddenLinks.map(nodeOf).filter(Boolean)
       .map((node) => row(titleOf(node), node.url === undefined ? 'папка' : 'закладка', () => showNode(node.id))),
@@ -54,7 +58,8 @@ function fillFolders() {
 }
 
 form.addEventListener('input', ({ target }) => {
-  if (target.dataset.folder) return toggleFolder(target.dataset.folder, target.checked);
+  const { folder } = target.dataset;
+  if (folder) return target.checked ? showGroup(folder) : hideGroup(folder);
   if (!(target.name in settings)) return;
   const value = target.type === 'checkbox' ? target.checked
     : target.type === 'range' ? Number(target.value) : target.value;

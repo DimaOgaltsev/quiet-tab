@@ -1,9 +1,10 @@
 // Нижняя часть страницы: посещаемые сайты и папки закладок.
 import { settings, save, onSettings } from './settings.js';
 import { $, h, icon, favicon, toast } from './ui.js';
-import { dropZone, reorder } from './drag.js';
+import { dropZone } from './drag.js';
 import {
-  VISITED, allFolders, allLinks, editBookmark, groupOrder, hideNode, isFolder, loadBookmarks, nodeOf, titleOf, visibleIn,
+  VISITED, addGroup, allFolders, allLinks, editBookmark, groupOrder, groupTitle, hideGroup, hideNode, isFolder,
+  loadBookmarks, moveGroup, nodeOf, renameGroup, titleOf, toggleCollapsed, visibleIn,
 } from './bookmarks.js';
 import { editSite, hideSite, loadVisited, moveSite, visitedSites } from './visited.js';
 
@@ -59,39 +60,49 @@ const bookmarkRows = (folder, shownIds) => visibleIn(folder, shownIds)
 
 // ---------- Группы ----------
 
-function group({ id, title, items, limit = Infinity, emptyText, onAdd }) {
+function group({ id, items, limit = Infinity, emptyText, onAdd }) {
+  const title = groupTitle(id);
+  const folded = settings.collapsed.includes(id);
+  const head = h('header', { className: 'group-head', draggable: true, data: { drag: 'group', id } },
+    h('h2', {}, h('button', {
+      type: 'button', className: 'fold', 'aria-expanded': String(!folded), data: { toggle: `fold:${id}` },
+      title: `${folded ? 'Развернуть' : 'Свернуть'}. Перетащите, чтобы поменять порядок`, onclick: () => toggleCollapsed(id),
+    }, h('span', { className: 'label' }, title), folded && h('span', { className: 'note' }, String(items.length)), icon('chevron'))),
+    h('span', { className: 'group-tools' },
+      tool('edit', 'Переименовать группу', title, () => renameGroup(id)),
+      tool('close', 'Убрать группу со страницы', title, () => hideGroup(id))),
+    onAdd && tool('plus', 'Добавить закладку в группу', title, onAdd));
+  const section = h('section', { className: 'group', data: { id }, 'aria-label': title }, head);
+  if (folded) {
+    section.classList.add('is-folded');
+    return section;
+  }
+
   const extra = items.length - limit;
   const open = settings.expanded.includes(id);
   // Ради одной строки кнопку «Ещё» не заводим: она занимает столько же места.
-  const visible = open || extra <= 1 ? items : items.slice(0, limit);
-  return h('section', { className: 'group', data: { id }, 'aria-label': title },
-    h('header', { className: 'group-head', draggable: true, data: { drag: 'group', id } },
-      h('h2', { title: 'Перетащите, чтобы поменять порядок' }, title),
-      onAdd && h('button', {
-        type: 'button', className: 'quiet', title: 'Добавить закладку',
-        'aria-label': `Добавить закладку в «${title}»`, onclick: onAdd,
-      }, icon('plus'))),
-    h('ul', {}, ...visible),
-    items.length === 0 && h('p', { className: 'hint' }, emptyText),
-    extra > 1 && h('button', {
+  section.append(h('ul', {}, ...(open || extra <= 1 ? items : items.slice(0, limit))));
+  if (items.length === 0) section.append(h('p', { className: 'hint' }, emptyText));
+  if (extra > 1) {
+    section.append(h('button', {
       type: 'button', className: 'more', 'aria-expanded': String(open),
       data: { toggle: id }, onclick: () => toggleExpanded(id),
     }, open ? 'Свернуть' : `Ещё ${extra}`));
+  }
+  return section;
 }
 
 const visitedGroup = () => group({
   id: VISITED,
-  title: 'Часто посещаемые',
   items: visitedSites().map(siteRow),
   emptyText: 'Здесь появятся сайты, которые вы открываете чаще всего.',
 });
 
 const bookmarkGroup = (folder, shownIds) => group({
   id: folder.id,
-  title: titleOf(folder),
   items: bookmarkRows(folder, shownIds),
   limit: PREVIEW_COUNT,
-  emptyText: linksHidden(folder) ? 'Все закладки этой папки убраны со страницы.' : 'В этой папке пока нет закладок.',
+  emptyText: linksHidden(folder) ? 'Все закладки этой папки убраны со страницы.' : 'Пока пусто. Нажмите «+» или перетащите сюда ссылку.',
   onAdd: folder.unmodifiable ? null : () => editBookmark(null, folder.id),
 });
 
@@ -102,11 +113,20 @@ function emptyState() {
   return h('div', { className: 'empty' },
     h('p', {}, none
       ? 'Закладок пока нет. Добавьте первую: она появится и здесь, и в самом Chrome.'
-      : 'Ни одна папка не выбрана. Отметьте в настройках те, что нужны под рукой.'),
+      : 'Папок с закладками на странице нет. Добавьте группу или отметьте нужные папки в настройках.'),
     none
       ? h('button', { type: 'button', className: 'button', onclick: () => editBookmark(null, allFolders()[0]?.node.id) }, 'Добавить закладку')
       : h('button', { type: 'button', className: 'button', onclick: () => $('#panel').showPopover() }, 'Выбрать папки'));
 }
+
+// Группы разной высоты стоят плотно, без пустот под короткими: сетка состоит из строк в один пиксель,
+// и каждая группа занимает их столько, какова её высота.
+function pack(nodes) {
+  const gap = parseFloat(getComputedStyle(box).getPropertyValue('--gap')) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const heights = nodes.map((node) => node.offsetHeight);
+  nodes.forEach((node, i) => { node.style.gridRowEnd = `span ${Math.ceil(heights[i] + gap)}`; });
+}
+const sizes = new ResizeObserver((entries) => pack(entries.map((entry) => entry.target)));
 
 async function render() {
   await loadVisited();
@@ -114,9 +134,13 @@ async function render() {
   const shown = new Set(ids);
   const nodes = ids.map((id) => (id === VISITED ? visitedGroup() : bookmarkGroup(nodeOf(id), shown)));
   if (!ids.some((id) => id !== VISITED)) nodes.push(emptyState());
+  nodes.push(h('button', { type: 'button', className: 'group-add', onclick: addGroup }, icon('plus'), 'Добавить группу'));
 
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.toggle;
+  sizes.disconnect();
   box.replaceChildren(...nodes);
+  pack(nodes);
+  for (const node of nodes) sizes.observe(node);
   if (focused) box.querySelector(`[data-toggle="${CSS.escape(focused)}"]`)?.focus();
 }
 
@@ -142,7 +166,7 @@ dropZone(box, {
   },
   async drop(source, { node, after }) {
     const { id } = node.dataset;
-    if (source.kind === 'group') return save({ folders: reorder(groupOrder(), source.id, id, after) });
+    if (source.kind === 'group') return moveGroup(source.id, id, after);
     if (node.dataset.drag === 'site') return moveSite(source.id, id, after);
 
     const target = nodeOf(id);
@@ -180,7 +204,7 @@ for (const name of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildre
 }
 
 const lookOf = (s) => JSON.stringify([
-  s.folders, s.expanded, s.newTab, s.hiddenLinks, s.pins, s.sites, s.siteCount, s.siteOrder, s.siteEdits, s.hiddenSites,
+  s.folders, s.collapsed, s.hiddenGroups, s.groupNames, s.expanded, s.newTab, s.hiddenLinks, s.pins, s.sites, s.siteCount, s.siteOrder, s.siteEdits, s.hiddenSites,
 ]);
 let look = lookOf(settings);
 onSettings(() => {
