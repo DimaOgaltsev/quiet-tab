@@ -20,6 +20,15 @@
     <symbol id="i-edit" viewBox="0 0 20 20"><path d="m4 16 .75-3.25 8.5-8.5a1.6 1.6 0 0 1 2.5 2.5l-8.5 8.5L4 16Z"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 20 20"><path d="m8 5.5 4.5 4.5L8 14.5"/></symbol>
     <symbol id="i-tune" viewBox="0 0 20 20"><path d="M3 6.5h7.5m4 0H17M3 13.5h2.5m4 0H17"/><circle cx="12.5" cy="6.5" r="2"/><circle cx="7.5" cy="13.5" r="2"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v1.75M10 16.25V18M2 10h1.75M16.25 10H18M4.35 4.35l1.2 1.2M14.45 14.45l1.2 1.2M15.65 4.35l-1.2 1.2M5.55 14.45l-1.2 1.2"/></symbol>
+    <symbol id="i-partly" viewBox="0 0 20 20"><path d="M8 1.75V3M2.75 3.75l.9.9M.9 8.75h1.25M13.25 3.75l-.9.9M5 10.2a3.25 3.25 0 1 1 6-2.4"/><path d="M8 17a2.75 2.75 0 0 1-.3-5.48 3.9 3.9 0 0 1 7.5-.5A3 3 0 0 1 15 17z"/></symbol>
+    <symbol id="i-overcast" viewBox="0 0 20 20"><path d="M6 15.5a3.25 3.25 0 0 1-.4-6.48 4.5 4.5 0 0 1 8.7-.6A3.6 3.6 0 0 1 14 15.5z"/></symbol>
+    <symbol id="i-fog" viewBox="0 0 20 20"><path d="M6 12.5a3.25 3.25 0 0 1-.4-6.48 4.5 4.5 0 0 1 8.7-.6A3.6 3.6 0 0 1 14 12.5z"/><path d="M4 15.25h12M6.5 17.75h7"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 20 20"><path d="M6 12.5a3.25 3.25 0 0 1-.4-6.48 4.5 4.5 0 0 1 8.7-.6A3.6 3.6 0 0 1 14 12.5z"/><path d="m6.75 15.25-.9 2.25M10.45 15.25l-.9 2.25M14.15 15.25l-.9 2.25"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 20 20"><path d="M6 12.5a3.25 3.25 0 0 1-.4-6.48 4.5 4.5 0 0 1 8.7-.6A3.6 3.6 0 0 1 14 12.5z"/><path d="M6.25 15.5v.01M10 17.25v.01M13.75 15.5v.01" stroke-width="2.25"/></symbol>
+    <symbol id="i-storm" viewBox="0 0 20 20"><path d="M6 12.5a3.25 3.25 0 0 1-.4-6.48 4.5 4.5 0 0 1 8.7-.6A3.6 3.6 0 0 1 14 12.5z"/><path d="m10.75 14-1.75 2.25h2.25L9.5 18.5"/></symbol>
+    <symbol id="i-like" viewBox="0 0 20 20"><path d="M6.5 9v7.5h-3V9zm0 0 3-5.75c1.1 0 2 .9 2 2V8h3.6a1.5 1.5 0 0 1 1.47 1.8l-1.06 5.25a1.8 1.8 0 0 1-1.76 1.45H6.5"/></symbol>
+    <symbol id="i-dislike" viewBox="0 0 20 20"><path d="M13.5 11V3.5h3V11zm0 0-3 5.75c-1.1 0-2-.9-2-2V12H4.9a1.5 1.5 0 0 1-1.47-1.8l1.06-5.25A1.8 1.8 0 0 1 6.25 3.5h7.25"/></symbol>
   </svg>
 
   <div class="backdrop" aria-hidden="true"><img id="photo" alt=""></div>
@@ -34,6 +43,7 @@
         <time id="time"></time>
         <p><span id="weekday"></span><span id="day"></span></p>
       </div>
+      <section class="weather" id="weather" data-t-aria-label="weather"></section>
       <div class="search" role="search">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
         <input id="query" type="text" role="combobox" data-t-aria-label="searchHint"
@@ -99,11 +109,20 @@
       <section>
         <h3 data-t="onPage"></h3>
         <label class="row"><span data-t="clock"></span><input type="checkbox" class="switch" name="clock"></label>
+        <label class="row"><span data-t="weather"></span><input type="checkbox" class="switch" name="weather"></label>
+        <div class="row" id="city-row"><span data-t="city"></span><span class="note" id="city-name"></span>
+          <button type="button" class="button" id="city-pick"></button></div>
+        <fieldset class="segments" id="degrees-row">
+          <legend data-t="degrees"></legend>
+          <label><input type="radio" name="degrees" value="c"><span>°C</span></label>
+          <label><input type="radio" name="degrees" value="f"><span>°F</span></label>
+        </fieldset>
         <label class="row"><span data-t="search"></span><input type="checkbox" class="switch" name="search"></label>
         <label class="row"><span data-t="mySites"></span><input type="checkbox" class="switch" name="shelf"></label>
         <label class="row"><span data-t="mostVisited"></span><input type="checkbox" class="switch" name="sites"></label>
         <label class="row" id="count-row"><span data-t="siteCount"></span>
           <input type="range" name="siteCount" min="4" max="12"><output id="count-value"></output></label>
+        <label class="row"><span data-t="news"></span><input type="checkbox" class="switch" name="news"></label>
         <label class="row"><span data-t="openInNewTab"></span><input type="checkbox" class="switch" name="newTab"></label>
       </section>
 
@@ -114,6 +133,15 @@
         <button type="button" class="button" id="manager" data-t="bookmarkManager"></button>
       </section>
 
+      <section id="news-section">
+        <h3 data-t="news"></h3>
+        <h4 data-t="sources"></h4>
+        <div id="feeds"></div>
+        <h4 data-t="topics"></h4>
+        <div id="topics"></div>
+        <p class="hint" data-t="topicsNote"></p>
+      </section>
+
       <section id="hidden-section">
         <h3 data-t="removed"></h3>
         <p class="hint" data-t="removedNote"></p>
@@ -122,18 +150,32 @@
     </form>
   </aside>
 
-  <dialog id="editor" aria-labelledby="editor-title">
+  <dialog id="editor" class="dialog" aria-labelledby="editor-title">
     <form>
       <h2 id="editor-title"></h2>
       <label id="editor-url"><span data-t="address"></span><input name="url" type="text" inputmode="url" placeholder="example.com" autocomplete="off" spellcheck="false" required aria-describedby="editor-error"></label>
       <label><span data-t="name"></span><input name="title" type="text" autocomplete="off"></label>
       <label id="editor-folder"><span data-t="folder"></span><select name="parent"></select></label>
       <p id="editor-note" class="hint"></p>
-      <p id="editor-error" role="alert"></p>
+      <p id="editor-error" class="error" role="alert"></p>
       <div id="editor-more"></div>
       <footer>
         <button type="button" class="button" id="editor-cancel" data-t="cancel"></button>
         <button type="submit" class="button primary" id="editor-save"></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="city" class="dialog" aria-labelledby="city-title">
+    <form>
+      <h2 id="city-title" data-t="cityTitle"></h2>
+      <label><span data-t="city"></span><input name="city" type="text" autocomplete="off" spellcheck="false" required minlength="2" aria-describedby="city-error"></label>
+      <p class="hint" data-t="cityNote"></p>
+      <p id="city-error" class="error" role="alert"></p>
+      <ul id="city-list" class="pick-list"></ul>
+      <footer>
+        <button type="button" class="button" id="city-cancel" data-t="cancel"></button>
+        <button type="submit" class="button primary" data-t="find"></button>
       </footer>
     </form>
   </dialog>

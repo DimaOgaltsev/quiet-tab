@@ -6,7 +6,14 @@ import { h, hostOf, toast } from './ui.js';
 import { closeEditor, openEditor } from './editor.js';
 import { reorder } from './drag.js';
 
-export const VISITED = 'visited'; // место группы посещаемых среди папок
+export const VISITED = 'visited';
+export const NEWS = 'news';
+// Группы без папки в закладках: каким ключом настроек включаются и как называются.
+const SPECIAL = {
+  [VISITED]: { setting: 'sites', title: 'mostVisited' },
+  [NEWS]: { setting: 'news', title: 'news' },
+};
+export const removedSpecials = () => Object.keys(SPECIAL).filter((id) => !settings[SPECIAL[id].setting]);
 
 const byId = new Map();
 let roots = [];
@@ -56,15 +63,26 @@ export function shownFolders() {
   return settings.folders.map((id) => byId.get(id)).filter((node) => node && isFolder(node));
 }
 
-// Порядок всех групп. Место посещаемых помним, даже когда они убраны; пока их не двигали, они первые.
+// Порядок всех групп. Место посещаемых и новостей помним, даже когда они убраны;
+// пока их не двигали, посещаемые идут первыми, а новости последними.
 function fullOrder() {
   const ids = shownFolders().map((node) => node.id);
-  const saved = (settings.folders ?? []).filter((id) => id === VISITED || ids.includes(id));
-  ids.splice(Math.max(saved.indexOf(VISITED), 0), 0, VISITED);
-  return ids;
+  const order = settings.folders?.filter((id) => id in SPECIAL || ids.includes(id)) ?? ids;
+  return [
+    ...(order.includes(VISITED) ? [] : [VISITED]),
+    ...order,
+    ...(order.includes(NEWS) ? [] : [NEWS]),
+  ];
 }
 
-export const groupOrder = () => fullOrder().filter((id) => id !== VISITED || settings.sites);
+// Новая группа встаёт в конец, но выше новостей, если они замыкают страницу.
+function withLast(id) {
+  const order = fullOrder().filter((other) => other !== id);
+  order.splice(order.at(-1) === NEWS ? -1 : order.length, 0, id);
+  return order;
+}
+
+export const groupOrder = () => fullOrder().filter((id) => !removedSpecials().includes(id));
 
 export const moveGroup = (id, neighbour, after) => save({ folders: reorder(fullOrder(), id, neighbour, after) });
 
@@ -99,24 +117,24 @@ export function editBookmark(node, parentId = node?.parentId) {
 // ---------- Группы ----------
 
 export const groupTitle = (id) => settings.groupNames[id]
-  ?? (id === VISITED ? t('mostVisited') : titleOf(byId.get(id)));
+  ?? (SPECIAL[id] ? t(SPECIAL[id].title) : titleOf(byId.get(id)));
 
 export function showGroup(id) {
-  if (id === VISITED) return save({ sites: true });
+  if (SPECIAL[id]) return save({ [SPECIAL[id].setting]: true });
   save({
-    folders: [...fullOrder().filter((other) => other !== id), id],
+    folders: withLast(id),
     hiddenGroups: settings.hiddenGroups.filter((other) => other !== id),
     hiddenLinks: settings.hiddenLinks.filter((other) => other !== id),
   });
 }
 
 export function hideGroup(id) {
-  const { folders: order, hiddenGroups, sites } = settings;
+  const { folders: order, hiddenGroups, sites, news } = settings;
   const title = groupTitle(id);
-  if (id === VISITED) save({ folders: fullOrder(), sites: false });
+  if (SPECIAL[id]) save({ folders: fullOrder(), [SPECIAL[id].setting]: false });
   else save({ folders: fullOrder().filter((other) => other !== id), hiddenGroups: [...hiddenGroups, id] });
-  toast(t(id === VISITED ? 'visitedRemoved' : 'groupRemoved', title), {
-    label: t('restore'), run: () => save({ folders: order, hiddenGroups, sites }),
+  toast(t(SPECIAL[id] ? 'specialRemoved' : 'groupRemoved', title), {
+    label: t('restore'), run: () => save({ folders: order, hiddenGroups, sites, news }),
   });
 }
 
@@ -127,7 +145,7 @@ export function toggleCollapsed(id) {
 
 export function renameGroup(id) {
   // Корневые папки Chrome переименовать не даёт, поэтому их название меняется только здесь.
-  const local = id === VISITED || byId.get(id).unmodifiable || roots.includes(byId.get(id));
+  const local = id in SPECIAL || byId.get(id).unmodifiable || roots.includes(byId.get(id));
   openEditor({
     heading: t('groupName'),
     note: t(local ? 'groupNameLocal' : 'groupNameChrome'),
@@ -143,7 +161,7 @@ async function createGroup({ title }) {
   const others = roots.filter((node) => node.folderType === 'other' || node.id === '2');
   const parent = others.find((node) => node.syncing) ?? others[0] ?? roots[0];
   const { id } = await chrome.bookmarks.create({ parentId: parent.id, title });
-  save({ folders: [...fullOrder(), id] });
+  save({ folders: withLast(id) });
 }
 
 // Группы, которых сейчас нет на странице: сначала убранные, затем остальные непустые папки.
@@ -152,14 +170,14 @@ function absentGroups() {
   const ids = folders.map(({ node }) => node.id).filter((id) => !shown.has(id));
   const removed = ids.filter((id) => settings.hiddenGroups.includes(id));
   const rest = ids.filter((id) => !removed.includes(id) && linksIn(byId.get(id)).length > 0);
-  return [...(settings.sites ? [] : [VISITED]), ...removed, ...rest];
+  return [...removedSpecials(), ...removed, ...rest];
 }
 
 export function addGroup() {
   const absent = absentGroups();
   const row = (id) => h('li', {},
     h('span', { className: 'label', title: groupTitle(id) }, groupTitle(id)),
-    id !== VISITED && h('span', { className: 'note' }, String(linksIn(byId.get(id)).length)),
+    !SPECIAL[id] && h('span', { className: 'note' }, String(linksIn(byId.get(id)).length)),
     h('button', {
       type: 'button', className: 'button', 'aria-label': t('named', t('show'), groupTitle(id)),
       onclick: () => { closeEditor(); showGroup(id); },

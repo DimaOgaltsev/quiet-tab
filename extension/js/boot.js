@@ -11,9 +11,15 @@
     scale: 'm',         // s | m | l
     clock: true,
     search: true,
+    weather: true,      // без города вместо прогноза стоит кнопка «Добавить погоду»
+    city: null,         // { name, lat, lon }
+    degrees: 'c',       // c | f
     shelf: true,        // полоса «Мои сайты»
     pins: [],           // [{ id, url, title }] по порядку
     sites: true,        // группа «Часто посещаемые»
+    news: true,         // группа «Новости»
+    newsSources: null,  // id лент; null: новости ещё не включали
+    newsTaste: {},      // { тема или лента: вес }, больше нуля — показывать чаще
     siteCount: 8,
     siteOrder: [],      // порядок посещаемых, ключ — имя сайта
     siteEdits: {},      // { ключ: { url, title } }
@@ -44,7 +50,7 @@
     root.dataset.theme = s.theme;
     root.dataset.tone = s.tone;
     root.dataset.scale = s.scale;
-    for (const part of ['clock', 'search', 'shelf', 'photo']) {
+    for (const part of ['clock', 'weather', 'search', 'shelf', 'photo']) {
       root.toggleAttribute(`data-${part}`, Boolean(s[part]));
     }
     root.style.setProperty('--dim', `${s.dim}%`);

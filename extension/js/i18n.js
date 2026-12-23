@@ -29,6 +29,71 @@ const TEXT = {
     'Chrome does not allow opening this address from here. Copy it to the address bar.',
   ],
 
+  // Погода
+  weather: ['Погода', 'Weather'],
+  addWeather: ['Добавить погоду', 'Add weather'],
+  city: ['Город', 'City'],
+  cityTitle: ['Город для погоды', 'City for the weather'],
+  cityNote: [
+    'Прогноз даёт Open-Meteo. Сервис получит название из поиска и координаты города. Ваше местоположение страница не определяет.',
+    'The forecast comes from Open-Meteo. The service receives the name you search for and the coordinates of the city. The page does not detect your location.',
+  ],
+  cityNotFound: ['Такого города не нашлось. Проверьте название.', 'No such city was found. Check the spelling.'],
+  cityFailed: ['Поиск не ответил. Проверьте интернет и попробуйте ещё раз.', 'The search did not respond. Check your connection and try again.'],
+  changeCity: ['Сменить город', 'Change city'],
+  find: ['Найти', 'Find'],
+  choose: ['Выбрать', 'Choose'],
+  degrees: ['Градусы', 'Degrees'],
+  today: ['сегодня', 'Today'],
+  weatherFailed: ['прогноз не загрузился', 'the forecast did not load'],
+  dayForecast: [(sky, min, max) => `${sky}, от ${min} до ${max}`, (sky, min, max) => `${sky}, ${min} to ${max}`],
+  clear: ['Ясно', 'Clear'],
+  partly: ['Переменная облачность', 'Partly cloudy'],
+  overcast: ['Пасмурно', 'Overcast'],
+  fog: ['Туман', 'Fog'],
+  rain: ['Дождь', 'Rain'],
+  snow: ['Снег', 'Snow'],
+  storm: ['Гроза', 'Thunderstorm'],
+
+  // Новости
+  news: ['Новости', 'News'],
+  newsIntro: [
+    'Короткие новости на темы, которые вам интересны. Chrome спросит разрешение читать ленты изданий.',
+    'Short news on the topics you care about. Chrome will ask for permission to read the feeds.',
+  ],
+  enableNews: ['Включить новости', 'Turn on news'],
+  newsDenied: ['Без разрешения Chrome новости не загрузить.', 'News cannot load without permission from Chrome.'],
+  newsLoading: ['Загружаю новости…', 'Loading news…'],
+  newsFailed: ['Новости не загрузились. Проверьте интернет.', 'News did not load. Check your connection.'],
+  retry: ['Повторить', 'Try again'],
+  noSources: ['Источников не осталось. Выберите хотя бы один в настройках.', 'No sources left. Choose at least one in the settings.'],
+  chooseSources: ['Выбрать источники', 'Choose sources'],
+  tuneNews: ['Настроить новости', 'News settings'],
+  moreLike: [(topics) => `Больше такого: ${topics}`, (topics) => `More like this: ${topics}`],
+  lessLike: [(topics) => `Меньше такого: ${topics}`, (topics) => `Less like this: ${topics}`],
+  moreLater: [(topics) => `Таких новостей будет больше: ${topics}`, (topics) => `You will see more of this: ${topics}`],
+  lessLater: [(topics) => `Таких новостей будет меньше: ${topics}`, (topics) => `You will see less of this: ${topics}`],
+  removeSource: [(name) => `Убрать источник «${name}»`, (name) => `Remove the source “${name}”`],
+  sourceRemoved: [(name) => `Новостей от «${name}» больше не будет`, (name) => `No more news from “${name}”`],
+  sources: ['Источники', 'Sources'],
+  topics: ['Темы', 'Topics'],
+  topicsNote: [
+    'Щелчок по теме: чаще, ещё один: реже, третий: как обычно. Оценки и открытые новости тоже учитываются.',
+    'Click a topic to see it more often, again for less often, and once more to reset. Your ratings and the news you open count too.',
+  ],
+  moreOften: ['чаще', 'more often'],
+  lessOften: ['реже', 'less often'],
+  ai: ['ИИ', 'AI'],
+  tech: ['Технологии', 'Technology'],
+  science: ['Наука', 'Science'],
+  space: ['Космос', 'Space'],
+  health: ['Здоровье', 'Health'],
+  business: ['Бизнес', 'Business'],
+  world: ['Политика и мир', 'Politics and world'],
+  culture: ['Культура', 'Culture'],
+  games: ['Игры', 'Games'],
+  sport: ['Спорт', 'Sport'],
+
   // Мои сайты
   mySites: ['Мои сайты', 'My sites'],
   mySitesHint: [
@@ -78,7 +143,7 @@ const TEXT = {
   unfoldGroup: ['Развернуть. Перетащите, чтобы поменять порядок', 'Expand. Drag to reorder'],
   more: [(count) => `Ещё ${count}`, (count) => `${count} more`],
   less: ['Свернуть', 'Show less'],
-  visitedRemoved: [
+  specialRemoved: [
     (title) => `Группа «${title}» убрана со страницы.`,
     (title) => `The “${title}” group is removed from the page.`,
   ],
@@ -157,6 +222,13 @@ const TEXT = {
 };
 
 export const language = () => document.documentElement.lang;
+
+// Привычный вид времени и даты зависит от страны: 17:05 или 5:05, 23 December или December 23.
+export function locale() {
+  const browser = chrome.i18n.getUILanguage();
+  if (browser.startsWith(language())) return browser;
+  return language() === 'ru' ? 'ru' : 'en-GB';
+}
 
 export function t(key, ...values) {
   const text = TEXT[key][LANGUAGES.indexOf(language())];

@@ -4,7 +4,7 @@
 
 Effective from December 23, 2026.
 
-**In short:** the extension does not collect anything or send anything anywhere. Everything it reads stays in your browser.
+**In short:** the developer receives no data at all. Bookmarks, history and preferences stay in your browser. The page goes online only for weather and news, and only after you turn them on.
 
 ## What data the extension uses
 
@@ -14,11 +14,22 @@ Effective from December 23, 2026.
 | Top sites and history for the last 90 days: addresses, titles, number of visits | To build the Most visited list | Only in the memory of the open tab |
 | Sites you pinned, renamed, reordered or removed from the page, and other settings | To remember how the page looks | In the extension storage on your device |
 | Background photo, if you chose one | To show the background | In the extension storage on your device |
+| City for the weather: name and coordinates | To get the forecast | In the extension storage on your device |
+| Selected news sources, your ratings of topics and which topics you open | To choose news that interests you | In the extension storage on your device |
 | Text in the search field | To find a bookmark or run a search | Not stored |
 
 ## Who receives the data
 
-No one. The extension has no server, analytics, ads or third-party code, and its settings forbid network requests from the page.
+The developer receives nothing: the extension has no server, analytics, ads or third-party code.
+
+If you turn on weather or news, the page contacts these services directly:
+
+| Service | What it receives | When |
+| --- | --- | --- |
+| [Open-Meteo](https://open-meteo.com/en/terms) | The city name you search for and the coordinates of the chosen city | When you search for a city, then at most once an hour while you use the page |
+| News sites you selected | A request for their public feed | At most once every 30 minutes for each source while you use the page |
+
+A failed request may be repeated sooner. Requests are sent without cookies. As with any request, the service sees your IP address and browser version, and its own policy applies. Your location, bookmarks, history, ratings and the list of news you opened are not sent. Requests to any other address are forbidden by the extension settings.
 
 When you press Enter in the search field, Chrome opens the results in your search engine. From then on, that engine's policy applies. Sites you open from links work the same way.
 
@@ -26,7 +37,7 @@ Data is not sold and is not used for advertising or to assess creditworthiness. 
 
 ## How to delete the data
 
-Remove the extension: its settings, pinned sites and photo are deleted with it. Your Chrome bookmarks and history remain.
+To stop the requests, turn off weather and news in the settings. To delete everything, remove the extension: its settings, pinned sites, city, news preferences and photo are deleted with it. Your Chrome bookmarks and history remain.
 
 ## Changes and questions
 

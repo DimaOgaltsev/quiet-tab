@@ -3,7 +3,7 @@
   "name": "__MSG_name__",
   "description": "__MSG_description__",
   "default_locale": "en",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "minimum_chrome_version": "125",
   "icons": {
     "16": "icons/16.png",
@@ -13,7 +13,24 @@
   },
   "chrome_url_overrides": { "newtab": "newtab.html" },
   "permissions": ["bookmarks", "topSites", "history", "favicon", "search", "storage"],
+  "optional_host_permissions": [
+    "https://neurohive.io/*",
+    "https://3dnews.ru/*",
+    "https://naked-science.ru/*",
+    "https://incrussia.ru/*",
+    "https://vc.ru/*",
+    "https://dtf.ru/*",
+    "https://www.kinonews.ru/*",
+    "https://www.sports.ru/*",
+    "https://feeds.bbci.co.uk/*",
+    "https://rssexport.rbc.ru/*",
+    "https://techcrunch.com/*",
+    "https://www.theverge.com/*",
+    "https://feeds.arstechnica.com/*",
+    "https://www.sciencedaily.com/*",
+    "https://www.nasa.gov/*"
+  ],
   "content_security_policy": {
-    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://neurohive.io https://3dnews.ru https://naked-science.ru https://incrussia.ru https://vc.ru https://dtf.ru https://www.kinonews.ru https://www.sports.ru https://feeds.bbci.co.uk https://rssexport.rbc.ru https://techcrunch.com https://www.theverge.com https://feeds.arstechnica.com https://www.sciencedaily.com https://www.nasa.gov; base-uri 'none'; form-action 'none'"
   }
 }

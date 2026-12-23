@@ -16,35 +16,39 @@ git archive --format=zip -o quiet-tab.zip HEAD:extension
 
 **Описание на русском:**
 
-> Спокойная новая вкладка: ваши сайты, закладки и часто посещаемое. Без рекламы, новостей и регистрации.
+> Спокойная новая вкладка: ваши сайты, закладки, погода и короткие новости. Без рекламы и регистрации.
 >
 > • Мои сайты. Верхняя полоса, в которой только то, что вы добавили сами. Порядок меняется перетаскиванием.
 > • Закладки. Настоящие закладки Chrome, разложенные по папкам. Лишнее можно убрать со страницы, в Chrome закладка останется.
 > • Группы. Их можно создавать, сворачивать, переименовывать, переставлять, убирать и возвращать.
 > • Часто посещаемые. Список собирается сам. Сайт, который вы убрали, больше не появится.
+> • Погода. Прогноз на четыре дня для города, который вы выберете.
+> • Новости. Краткая суть из выбранных вами лент. Интересные темы можно показывать чаще, а ненужный источник убрать одним щелчком.
 > • Поиск. Одно поле для закладок и интернета. Работает ваша поисковая система из настроек Chrome.
 > • Оформление. Светлая и тёмная тема, пять спокойных оттенков, три размера, своё фото на фоне.
 >
-> Приватность: расширение ничего не собирает и никуда не отправляет. История и закладки читаются только на вашем устройстве, чтобы показать их на новой вкладке.
+> Приватность: разработчик не получает никаких данных. История, закладки и предпочтения остаются на вашем устройстве. Погода и новости выключены, пока вы их не включите: тогда прогноз приходит от Open-Meteo, а новости прямо с сайтов изданий.
 
 **Описание на английском:**
 
-> A calm new tab with your own sites, bookmarks and most visited pages. No ads, no news, no sign-up.
+> A calm new tab with your own sites, bookmarks, weather and short news. No ads, no sign-up.
 >
 > • My sites. The top shelf holds only what you added yourself. Drag to reorder.
 > • Bookmarks. Your real Chrome bookmarks, sorted by folder. Remove what you don't need from the page, and the bookmark stays in Chrome.
 > • Groups. Create, collapse, rename, reorder, remove and restore them.
 > • Most visited. The list builds itself. A site you removed will not appear again.
+> • Weather. A four-day forecast for the city you choose.
+> • News. Short summaries from the feeds you select. See more of the topics you like and remove a source in one click.
 > • Search. One field for bookmarks and the web. It uses the search engine selected in Chrome.
 > • Appearance. Light and dark themes, five calm tints, three sizes and your own background photo.
 >
-> Privacy: the extension does not collect or send anything. History and bookmarks are read only on your device to show them on the new tab.
+> Privacy: the developer receives no data. History, bookmarks and preferences stay on your device. Weather and news are off until you turn them on: then the forecast comes from Open-Meteo, and news comes directly from the news sites.
 
-**Картинки:** в папках `store/ru` и `store/en`: `screenshot-1-light.png`, `screenshot-2-dark.png`, `screenshot-3-settings.png`, `screenshot-4-search.png` (1280×800), малая обложка `promo-440x280.png`.
+**Картинки:** в папках `store/ru` и `store/en`: `screenshot-1-light.png`, `screenshot-2-dark.png`, `screenshot-3-settings.png`, `screenshot-4-search.png`, `screenshot-5-news.png` (1280×800), малая обложка `promo-440x280.png`.
 
 ## Вкладка «Privacy practices»
 
-**Single purpose:** Заменяет новую вкладку страницей с сайтами пользователя, его закладками и часто посещаемыми сайтами.
+**Single purpose:** Заменяет новую вкладку стартовой страницей: сайты и закладки пользователя, часто посещаемые сайты, погода и новости из выбранных им лент.
 
 | Разрешение | Обоснование |
 | --- | --- |
@@ -54,12 +58,15 @@ git archive --format=zip -o quiet-tab.zip HEAD:extension
 | `favicon` | Показывает значки сайтов рядом со ссылками из кэша Chrome, без запросов к сети. |
 | `search` | Выполняет поиск в системе, которую пользователь выбрал в Chrome. |
 | `storage` | Хранит настройки страницы на устройстве. |
+| Доступ к сайтам (`optional_host_permissions`) | Загружает открытые RSS-ленты изданий из списка. Без этого доступа браузер блокирует чтение лент. Запрашивается, только когда пользователь включает новости или добавляет источник, и отзывается, когда он убирает источник. Содержимое других страниц этих сайтов расширение не читает и не меняет. |
 
-**Remote code:** нет, не используется.
+**Remote code:** нет, не используется. Ленты и прогноз читаются как данные, разметка из лент превращается в простой текст.
 
-**Data usage:** отметьте «Web history»: магазин требует указывать и те данные, что обрабатываются только на устройстве. Подтвердите все три пункта об ограниченном использовании.
+**Data usage:** отметьте «Web history»: магазин требует указывать и те данные, что обрабатываются только на устройстве. Отметьте и «Location»: координаты выбранного города уходят в Open-Meteo. Подтвердите все три пункта об ограниченном использовании.
 
 **Privacy policy URL:** https://github.com/DimaOgaltsev/quiet-tab/blob/main/PRIVACY.md
+
+Из-за доступа к сайтам проверка может занять больше времени, чем у расширений без него.
 
 ## Вкладка «Distribution»
 

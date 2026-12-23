@@ -1,15 +1,20 @@
 // Нижняя часть страницы: посещаемые сайты и папки закладок.
 import { settings, save, onSettings } from './settings.js';
-import { t } from './i18n.js';
+import { t, locale } from './i18n.js';
 import { $, h, icon, favicon, toast } from './ui.js';
 import { dropZone } from './drag.js';
 import {
-  VISITED, addGroup, allFolders, allLinks, editBookmark, groupOrder, groupTitle, hideGroup, hideNode, isFolder,
+  NEWS, VISITED, addGroup, allFolders, allLinks, editBookmark, groupOrder, groupTitle, hideGroup, hideNode, isFolder,
   loadBookmarks, moveGroup, nodeOf, renameGroup, titleOf, toggleCollapsed, visibleIn,
 } from './bookmarks.js';
 import { editSite, hideSite, loadVisited, moveSite, visitedSites } from './visited.js';
+import { feedOf } from './feeds.js';
+import {
+  addSources, defaultSources, newsState, onNews, opened, rate, refreshNews, removeSource, topicNames, topStories,
+} from './news.js';
 
 const PREVIEW_COUNT = 8;
+const NEWS_COUNT = 6;
 const box = $('#groups');
 
 // ---------- Строки ----------
@@ -61,7 +66,7 @@ const bookmarkRows = (folder, shownIds) => visibleIn(folder, shownIds)
 
 // ---------- Группы ----------
 
-function group({ id, items, limit = Infinity, emptyText, onAdd }) {
+function group({ id, items, limit = Infinity, empty, action }) {
   const title = groupTitle(id);
   const folded = settings.collapsed.includes(id);
   const head = h('header', { className: 'group-head', draggable: true, data: { drag: 'group', id } },
@@ -72,7 +77,7 @@ function group({ id, items, limit = Infinity, emptyText, onAdd }) {
     h('span', { className: 'group-tools' },
       tool('edit', t('renameGroup'), title, () => renameGroup(id)),
       tool('close', t('removeGroup'), title, () => hideGroup(id))),
-    onAdd && tool('plus', t('addToGroup'), title, onAdd));
+    action);
   const section = h('section', { className: 'group', data: { id }, 'aria-label': title }, head);
   if (folded) {
     section.classList.add('is-folded');
@@ -83,7 +88,7 @@ function group({ id, items, limit = Infinity, emptyText, onAdd }) {
   const open = settings.expanded.includes(id);
   // Ради одной строки кнопку «Ещё» не заводим: она занимает столько же места.
   section.append(h('ul', {}, ...(open || extra <= 1 ? items : items.slice(0, limit))));
-  if (items.length === 0) section.append(h('p', { className: 'hint' }, emptyText));
+  if (items.length === 0) section.append(...empty);
   if (extra > 1) {
     section.append(h('button', {
       type: 'button', className: 'more', 'aria-expanded': String(open),
@@ -93,21 +98,83 @@ function group({ id, items, limit = Infinity, emptyText, onAdd }) {
   return section;
 }
 
+const hint = (text) => h('p', { className: 'hint' }, text);
+
 const visitedGroup = () => group({
   id: VISITED,
   items: visitedSites().map(siteRow),
-  emptyText: t('mostVisitedEmpty'),
+  empty: [hint(t('mostVisitedEmpty'))],
 });
 
 const bookmarkGroup = (folder, shownIds) => group({
   id: folder.id,
   items: bookmarkRows(folder, shownIds),
   limit: PREVIEW_COUNT,
-  emptyText: t(linksHidden(folder) ? 'groupAllHidden' : 'groupEmpty'),
-  onAdd: folder.unmodifiable ? null : () => editBookmark(null, folder.id),
+  empty: [hint(t(linksHidden(folder) ? 'groupAllHidden' : 'groupEmpty'))],
+  action: folder.unmodifiable ? null : tool('plus', t('addToGroup'), titleOf(folder), () => editBookmark(null, folder.id)),
 });
 
 const linksHidden = (folder) => folder.children.some((node) => settings.hiddenLinks.includes(node.id));
+
+// ---------- Новости ----------
+
+function timeAgo(time) {
+  const minutes = Math.max(1, Math.round((Date.now() - time) / 60_000));
+  const [amount, unit] = minutes < 60 ? [minutes, 'minute'] : minutes < 60 * 24 ? [Math.round(minutes / 60), 'hour'] : [Math.round(minutes / 60 / 24), 'day'];
+  return new Intl.RelativeTimeFormat(locale(), { style: 'short', numeric: 'auto' }).format(-amount, unit);
+}
+
+function storyCard(story) {
+  const { name } = feedOf(story.source);
+  const topics = topicNames(story);
+  const button = (picture, label, onclick) => h('button', { type: 'button', className: 'quiet', title: label, 'aria-label': label, onclick }, icon(picture));
+  return h('li', { className: 'story' },
+    h('a', {
+      href: story.url, target: settings.newTab ? '_blank' : '', title: story.title,
+      onclick: () => opened(story), onauxclick: () => opened(story),
+    }, h('span', { className: 'story-title' }, story.title), story.text && h('span', { className: 'story-text' }, story.text)),
+    h('footer', {},
+      h('span', { className: 'note label' }, `${name} · ${timeAgo(story.time)}`),
+      h('span', { className: 'story-tools' },
+        button('like', t('moreLike', topics), () => rate(story, true)),
+        button('dislike', t('lessLike', topics), () => rate(story, false)),
+        button('close', t('removeSource', name), () => removeSource(story.source)))));
+}
+
+function openNewsSettings() {
+  $('#panel').showPopover();
+  $('#news-section').scrollIntoView();
+}
+
+function newsGroup() {
+  const state = newsState();
+  const button = (label, onclick) => h('button', { type: 'button', className: 'button', onclick }, label);
+  const empty = {
+    off: () => [hint(t('newsIntro')), button(t('enableNews'), () => addSources(defaultSources()))],
+    none: () => [hint(t('noSources')), button(t('chooseSources'), openNewsSettings)],
+    loading: () => [hint(t('newsLoading'))],
+    failed: () => [hint(t('newsFailed')), button(t('retry'), () => addSources(settings.newsSources))],
+  }[state];
+  const section = group({
+    id: NEWS,
+    items: state === 'ready' ? topStories(NEWS_COUNT * 2).map(storyCard) : [],
+    limit: NEWS_COUNT,
+    empty: empty?.(),
+    action: state === 'off' ? null : tool('tune', t('tuneNews'), groupTitle(NEWS), openNewsSettings),
+  });
+  section.classList.add('is-wide');
+  return section;
+}
+
+// Свежие новости подставляются на место прежних, если их сейчас не читают.
+onNews(() => {
+  const old = box.querySelector(`[data-id="${NEWS}"]`);
+  if (!old || old.matches(':hover, :focus-within') && old.querySelector('.story')) return;
+  const section = newsGroup();
+  old.replaceWith(section);
+  pack([section]);
+  sizes.observe(section);
+});
 
 function emptyState() {
   const none = allLinks().length === 0;
@@ -131,9 +198,11 @@ async function render() {
   await loadVisited();
   const ids = groupOrder();
   const shown = new Set(ids);
-  const nodes = ids.map((id) => (id === VISITED ? visitedGroup() : bookmarkGroup(nodeOf(id), shown)));
-  if (!ids.some((id) => id !== VISITED)) nodes.push(emptyState());
-  nodes.push(h('button', { type: 'button', className: 'group-add', onclick: addGroup }, icon('plus'), t('addGroup')));
+  const special = { [VISITED]: visitedGroup, [NEWS]: newsGroup };
+  const nodes = ids.map((id) => special[id]?.() ?? bookmarkGroup(nodeOf(id), shown));
+  const last = [h('button', { type: 'button', className: 'text-button', id: 'group-add', onclick: addGroup }, icon('plus'), t('addGroup'))];
+  if (ids.every((id) => special[id])) last.unshift(emptyState());
+  nodes.splice(ids.at(-1) === NEWS ? -1 : nodes.length, 0, ...last); // новости во всю ширину остаются в самом низу
 
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.toggle;
   sizes.disconnect();
@@ -152,8 +221,11 @@ dropZone(box, {
     const { id } = over.dataset;
     if (source.kind === 'group') {
       const rect = over.getBoundingClientRect();
-      return source.id === id ? null : { node: over, after: event.clientX > rect.left + rect.width / 2 };
+      const after = over.classList.contains('is-wide')
+        ? event.clientY > rect.top + rect.height / 2 : event.clientX > rect.left + rect.width / 2;
+      return source.id === id ? null : { node: over, after };
     }
+    if (id === NEWS) return null;
     // В посещаемых меняется только порядок, в папку можно бросить закладку или посещаемый сайт.
     const allowed = id === VISITED ? source.kind === 'site' : source.kind !== 'pin';
     if (!allowed) return null;
@@ -203,12 +275,16 @@ for (const name of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildre
 }
 
 const lookOf = (s) => JSON.stringify([
-  s.lang, s.folders, s.collapsed, s.hiddenGroups, s.groupNames, s.expanded, s.newTab, s.hiddenLinks, s.pins, s.sites, s.siteCount, s.siteOrder, s.siteEdits, s.hiddenSites,
+  s.lang, s.folders, s.collapsed, s.hiddenGroups, s.groupNames, s.expanded, s.newTab, s.hiddenLinks, s.pins, s.sites, s.siteCount, s.siteOrder, s.siteEdits, s.hiddenSites, s.news, s.newsSources, s.newsTaste,
 ]);
 let look = lookOf(settings);
 onSettings(() => {
-  if (look !== (look = lookOf(settings))) render();
+  if (look === (look = lookOf(settings))) return;
+  render();
+  refreshNews();
 });
 
 await loadBookmarks();
 await render();
+refreshNews();
+document.addEventListener('visibilitychange', () => document.hidden || refreshNews());
