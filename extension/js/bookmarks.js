@@ -1,6 +1,7 @@
 // Закладки Chrome: чтение, правка, выбор папок. Копий расширение не держит.
 // Удалять закладки страница не умеет намеренно: их можно только убрать с глаз.
 import { settings, save } from './settings.js';
+import { t } from './i18n.js';
 import { h, hostOf, toast } from './ui.js';
 import { closeEditor, openEditor } from './editor.js';
 import { reorder } from './drag.js';
@@ -18,7 +19,7 @@ export const nodeOf = (id) => byId.get(id);
 
 export const isFolder = (node) => node.url === undefined;
 const isUsable = (node) => !isFolder(node) && !/^(javascript|data):/i.test(node.url);
-export const titleOf = (node) => node.title || hostOf(node.url) || node.url || 'Без названия';
+export const titleOf = (node) => node.title || hostOf(node.url) || node.url || t('untitled');
 export const linksIn = (folder) => folder.children.filter(isUsable);
 
 export async function loadBookmarks() {
@@ -79,8 +80,8 @@ export function visibleIn(folder, shownIds) {
 
 export function editBookmark(node, parentId = node?.parentId) {
   openEditor({
-    heading: node ? 'Изменить закладку' : 'Новая закладка',
-    note: node ? 'Закладка изменится и в самом Chrome.' : 'Закладка появится и в самом Chrome.',
+    heading: t(node ? 'editBookmark' : 'newBookmark'),
+    note: t(node ? 'editBookmarkNote' : 'newBookmarkNote'),
     title: node?.title,
     url: node?.url,
     parentId,
@@ -98,7 +99,7 @@ export function editBookmark(node, parentId = node?.parentId) {
 // ---------- Группы ----------
 
 export const groupTitle = (id) => settings.groupNames[id]
-  ?? (id === VISITED ? 'Часто посещаемые' : titleOf(byId.get(id)));
+  ?? (id === VISITED ? t('mostVisited') : titleOf(byId.get(id)));
 
 export function showGroup(id) {
   if (id === VISITED) return save({ sites: true });
@@ -114,10 +115,8 @@ export function hideGroup(id) {
   const title = groupTitle(id);
   if (id === VISITED) save({ folders: fullOrder(), sites: false });
   else save({ folders: fullOrder().filter((other) => other !== id), hiddenGroups: [...hiddenGroups, id] });
-  toast(id === VISITED
-    ? `Группа «${title}» убрана со страницы.`
-    : `Группа «${title}» убрана со страницы. Папка и закладки в Chrome остались.`, {
-    label: 'Вернуть', run: () => save({ folders: order, hiddenGroups, sites }),
+  toast(t(id === VISITED ? 'visitedRemoved' : 'groupRemoved', title), {
+    label: t('restore'), run: () => save({ folders: order, hiddenGroups, sites }),
   });
 }
 
@@ -130,8 +129,8 @@ export function renameGroup(id) {
   // Корневые папки Chrome переименовать не даёт, поэтому их название меняется только здесь.
   const local = id === VISITED || byId.get(id).unmodifiable || roots.includes(byId.get(id));
   openEditor({
-    heading: 'Название группы',
-    note: local ? 'Название изменится только на этой странице.' : 'Папка переименуется и в самом Chrome.',
+    heading: t('groupName'),
+    note: t(local ? 'groupNameLocal' : 'groupNameChrome'),
     title: groupTitle(id),
     askUrl: false,
     save: ({ title }) => (local
@@ -162,15 +161,15 @@ export function addGroup() {
     h('span', { className: 'label', title: groupTitle(id) }, groupTitle(id)),
     id !== VISITED && h('span', { className: 'note' }, String(linksIn(byId.get(id)).length)),
     h('button', {
-      type: 'button', className: 'button', 'aria-label': `Показать «${groupTitle(id)}»`,
+      type: 'button', className: 'button', 'aria-label': t('named', t('show'), groupTitle(id)),
       onclick: () => { closeEditor(); showGroup(id); },
-    }, 'Показать'));
+    }, t('show')));
   openEditor({
-    heading: 'Новая группа',
-    note: 'В закладках Chrome появится папка с этим названием.',
+    heading: t('newGroup'),
+    note: t('newGroupNote'),
     askUrl: false,
-    action: 'Создать',
-    more: absent.length ? [h('h3', {}, 'Или показать готовую'), h('ul', { className: 'pick-list' }, ...absent.map(row))] : [],
+    action: t('create'),
+    more: absent.length ? [h('h3', {}, t('existingGroups')), h('ul', { className: 'pick-list' }, ...absent.map(row))] : [],
     save: createGroup,
   });
 }
@@ -181,7 +180,7 @@ export const showNode = (id) => save({ hiddenLinks: settings.hiddenLinks.filter(
 
 export function hideNode(node) {
   save({ hiddenLinks: [...settings.hiddenLinks, node.id] });
-  toast(`«${titleOf(node)}» больше не видно здесь. В закладках Chrome всё осталось.`, {
-    label: 'Вернуть', run: () => showNode(node.id),
+  toast(t('bookmarkHidden', titleOf(node)), {
+    label: t('restore'), run: () => showNode(node.id),
   });
 }

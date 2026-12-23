@@ -36,6 +36,10 @@
 *, ::before, ::after { box-sizing: border-box; }
 /* Chrome подключает к страницам расширений свой стиль с body { font-size: 75% }. */
 body { font: inherit; user-select: none; cursor: default; }
+/* Прокручивается body, а не окно: 100vw тогда всегда равно полной ширине, и появление полосы ничего не сдвигает. */
+:root { overflow: hidden; }
+body { position: relative; height: 100dvh; overflow: hidden auto; }
+body:focus { outline: none; } /* фокус на body нужен, чтобы PageDown и пробел листали сразу */
 input, select { user-select: text; }
 body, h2, h3, p, ul, fieldset { margin: 0; padding: 0; border: 0; }
 ul { list-style: none; }
@@ -75,8 +79,9 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Каркас ---------- */
 
 main {
-  width: min(75rem, 100% - 5rem);
-  margin-inline: auto;
+  --width: min(75rem, 100vw - 5rem);
+  width: var(--width);
+  margin-left: calc((100vw - var(--width)) / 2);
   padding-block: clamp(4rem, 13vh, 9rem) 4rem;
 }
 
@@ -89,7 +94,7 @@ main {
 .quiet:hover { background: var(--hover); color: var(--text); }
 .quiet .icon { width: 1.0625rem; height: 1.0625rem; }
 
-.tune { position: absolute; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; }
+.tune { position: absolute; top: 1rem; left: calc(100vw - 3.75rem); width: 2.5rem; height: 2.5rem; }
 .tune .icon { width: 1.25rem; height: 1.25rem; }
 
 .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem 3rem; flex-wrap: wrap; }
@@ -266,7 +271,7 @@ main {
   position: fixed; inset: 0 0 0 auto; width: min(24rem, 100vw); height: 100dvh; max-height: none;
   margin: 0; padding: 0; border: 0; border-left: 1px solid var(--line);
   background: var(--surface); color: var(--text); box-shadow: var(--shadow);
-  overflow-y: auto; overscroll-behavior: contain;
+  overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain;
   translate: 1.5rem 0; opacity: 0;
   transition: translate 160ms ease-out, opacity 160ms, display 160ms allow-discrete, overlay 160ms allow-discrete;
 }
@@ -357,7 +362,7 @@ fieldset.segments legend { position: absolute; top: -1.8125rem; left: 0; }
 #toast button:focus-visible { outline-color: var(--bg); }
 
 @media (width < 44rem) {
-  main { width: calc(100% - 2.5rem); }
+  main { --width: calc(100vw - 3.5rem); }
   .search { flex: 1 1 100%; }
 }
 @media (hover: none) {

@@ -1,6 +1,7 @@
 // Часто посещаемые сайты: один сайт — одна строка.
 // Сначала берём готовый список Chrome (в нём не больше десяти адресов). Если после закреплённых
 // и убранных сайтов строк не хватает, добираем из истории за последние три месяца.
+import { t } from './i18n.js';
 import { settings, save } from './settings.js';
 import { hostOf, shortName, siteKey, toast } from './ui.js';
 import { openEditor } from './editor.js';
@@ -68,8 +69,8 @@ export function moveSite(key, neighbour, after) {
 
 export function editSite(site) {
   openEditor({
-    heading: 'Изменить сайт',
-    note: 'Изменится только строка на этой странице.',
+    heading: t('editSite'),
+    note: t('editSiteNote'),
     ...site,
     save: ({ url, title }) => save({ siteEdits: { ...settings.siteEdits, [site.key]: { url, title } } }),
   });
@@ -81,7 +82,7 @@ export function hideSite(site) {
   // Запоминаем исходный сайт, даже если адрес строки потом изменили.
   const url = siteKey(site.url) === site.key ? site.url : `https://${site.key}/`;
   save({ hiddenSites: [...settings.hiddenSites, url] });
-  toast(`«${site.title}» больше не появится в посещаемых`, { label: 'Вернуть', run: () => showSite(url) });
+  toast(t('siteHidden', site.title), { label: t('restore'), run: () => showSite(url) });
 }
 
 export const hiddenSiteName = (url) => settings.siteEdits[siteKey(url)]?.title ?? hostOf(url);

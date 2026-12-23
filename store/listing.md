@@ -12,9 +12,9 @@ git archive --format=zip -o quiet-tab.zip HEAD:extension
 
 ## Вкладка «Store listing»
 
-**Язык:** русский. **Категория:** Functionality & UI.
+**Категория:** Functionality & UI. **Языки:** английский и русский. Название и короткое описание магазин берёт из `extension/_locales`, а подробное описание и картинки добавляются отдельно для каждого языка.
 
-**Описание:**
+**Описание на русском:**
 
 > Спокойная новая вкладка: ваши сайты, закладки и часто посещаемое. Без рекламы, новостей и регистрации.
 >
@@ -27,7 +27,20 @@ git archive --format=zip -o quiet-tab.zip HEAD:extension
 >
 > Приватность: расширение ничего не собирает и никуда не отправляет. История и закладки читаются только на вашем устройстве, чтобы показать их на новой вкладке.
 
-**Картинки:** `screenshot-1-light.png`, `screenshot-2-dark.png`, `screenshot-3-settings.png`, `screenshot-4-search.png` (1280×800), малая обложка `promo-440x280.png`.
+**Описание на английском:**
+
+> A calm new tab with your own sites, bookmarks and most visited pages. No ads, no news, no sign-up.
+>
+> • My sites. The top shelf holds only what you added yourself. Drag to reorder.
+> • Bookmarks. Your real Chrome bookmarks, sorted by folder. Remove what you don't need from the page, and the bookmark stays in Chrome.
+> • Groups. Create, collapse, rename, reorder, remove and restore them.
+> • Most visited. The list builds itself. A site you removed will not appear again.
+> • Search. One field for bookmarks and the web. It uses the search engine selected in Chrome.
+> • Appearance. Light and dark themes, five calm tints, three sizes and your own background photo.
+>
+> Privacy: the extension does not collect or send anything. History and bookmarks are read only on your device to show them on the new tab.
+
+**Картинки:** в папках `store/ru` и `store/en`: `screenshot-1-light.png`, `screenshot-2-dark.png`, `screenshot-3-settings.png`, `screenshot-4-search.png` (1280×800), малая обложка `promo-440x280.png`.
 
 ## Вкладка «Privacy practices»
 

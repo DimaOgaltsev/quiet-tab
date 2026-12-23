@@ -1,61 +1,64 @@
-# Тихая вкладка
+# Quiet Tab
 
-**Русский** · [English](README.en.md)
+**English** · [Русский](README.ru.md)
 
-Расширение Chrome, которое заменяет новую вкладку на спокойную страницу с вашими сайтами, закладками и часто посещаемым. Без рекламы, новостей и обращений к сети.
+A Chrome extension that replaces the new tab with a calm page of your own sites, bookmarks and most visited pages. No ads, no news, no network requests.
 
-![Страница в светлой теме](store/screenshot-1-light.png)
+![The page in the light theme](store/en/screenshot-1-light.png)
 
-![Страница в тёмной теме](store/screenshot-2-dark.png)
+![The page in the dark theme](store/en/screenshot-2-dark.png)
 
-## Установка
+## Install
 
-1. Скачайте репозиторий: Code → Download ZIP, затем распакуйте. Или выполните `git clone`.
-2. Откройте `chrome://extensions` и включите «Режим разработчика» справа вверху.
-3. Нажмите «Загрузить распакованное расширение» и выберите папку `extension`.
-4. Откройте новую вкладку. Если Chrome спросит, оставить ли изменения, согласитесь.
+1. Download the repository: Code → Download ZIP, then unpack it. Or run `git clone`.
+2. Open `chrome://extensions` and turn on **Developer mode** in the top right corner.
+3. Click **Load unpacked** and choose the `extension` folder.
+4. Open a new tab. If Chrome asks whether to keep the change, accept it.
 
-Папку не удаляйте и не переносите: Chrome читает расширение прямо из неё.
+Do not delete or move the folder: Chrome reads the extension straight from it.
 
-Чтобы страница открывалась и при запуске браузера, выберите `chrome://settings/onStartup` → «Новая вкладка».
+To see the page when the browser starts, go to `chrome://settings/onStartup` and choose **Open the New Tab page**.
 
-## Обновление
+## Update
 
-После изменений в коде нажмите круглую стрелку на карточке расширения в `chrome://extensions` и откройте новую вкладку.
+After the code changes, click the round arrow on the extension card in `chrome://extensions` and open a new tab.
 
-## Что умеет
+## Features
 
-- **Мои сайты** (верхняя полоса). Только то, что вы добавили сами: кнопкой «Добавить» или перетащив ссылку снизу. Порядок меняется перетаскиванием. Карандаш правит, крестик убирает.
-- **Часто посещаемые.** Список собирается сам, один сайт занимает одну строку. Строки можно переставлять, переименовывать и убирать насовсем: место займёт следующий по частоте сайт. Сайты из верхней полосы здесь не повторяются.
-- **Закладки.** Это настоящие закладки Chrome. Правка, добавление и перенос между папками меняют их и в браузере, а крестик только убирает строку со страницы. Удалить закладку совсем можно в диспетчере закладок Chrome.
-- **Группы.** Щелчок по заголовку сворачивает и разворачивает группу. Заголовок можно перетащить, карандаш переименовывает, крестик убирает группу со страницы. «Добавить группу» создаёт новую папку в «Других закладках» Chrome или показывает готовую, в том числе убранную раньше.
-- **Убрано со страницы.** Всё, что скрыто крестиком внизу, лежит в настройках: и группы, и отдельные строки. Любую можно вернуть.
-- **Поиск.** Закладки находятся по мере ввода, Enter ищет в поисковике, выбранном в Chrome.
-- **Настройки** (значок справа вверху). Тема, оттенок, размер, своё фото, состав страницы, выбор папок.
+- **My sites** (the top shelf). Only what you added yourself, with the Add button or by dragging a link up from below. Drag to reorder, use the pencil to edit and the cross to remove.
+- **Most visited.** The list builds itself, one row per site. Rows can be reordered, renamed or removed for good, and the next most visited site takes the free place. Sites from the top shelf are not repeated here.
+- **Bookmarks.** These are your real Chrome bookmarks. Editing, adding and moving them between folders changes them in the browser too. The cross only takes a row off the page. To delete a bookmark completely, use the Chrome bookmark manager.
+- **Groups.** Click a heading to fold or unfold a group. Drag the heading to move it, use the pencil to rename it and the cross to take it off the page. Add group creates a folder in Chrome's Other bookmarks or shows an existing one, including groups you removed earlier.
+- **Removed from the page.** Every group and row you removed from the lower part of the page is listed in the settings and can be brought back.
+- **Search.** Bookmarks appear as you type. Enter searches with the engine selected in Chrome.
+- **Settings** (the icon in the top right corner). Theme, tint, size, language, your own background photo, what the page shows and which folders appear.
+- **Language.** English and Russian. By default the page follows Chrome: Russian if Chrome is in Russian, English otherwise.
 
-## Приватность
+## Privacy
 
-Страница не обращается к сети: это запрещает правило `content_security_policy` в `manifest.json`. Настройки, «Мои сайты» и фото хранятся только на этом компьютере и пропадут, если удалить расширение. История читается на месте и никуда не передаётся. Подробнее: [политика конфиденциальности](PRIVACY.md).
+The page makes no network requests: the `content_security_policy` rule in `manifest.json` forbids them. There is no server, analytics or third-party code. Settings, My sites and the photo are stored only on your computer and disappear if you remove the extension. History is read on your device, is not saved by the extension and is never sent anywhere.
 
-| Разрешение | Зачем |
+Read the full [privacy policy](PRIVACY.md).
+
+| Permission | Why it is needed |
 | --- | --- |
-| `bookmarks` | показать и править закладки |
-| `topSites` | взять готовую десятку частых сайтов Chrome |
-| `history` | добрать посещаемые сайты, когда десятки не хватает |
-| `favicon` | взять иконки сайтов из кэша Chrome |
-| `search` | искать в вашей поисковой системе |
-| `storage` | хранить настройки |
+| `bookmarks` | show and edit bookmarks |
+| `topSites` | get Chrome's own list of about ten top sites |
+| `history` | add more visited sites when that list is not enough |
+| `favicon` | take site icons from Chrome's cache |
+| `search` | search with your default engine |
+| `storage` | keep the settings |
 
-## Ограничения Chrome
+## Chrome limitations
 
-- Курсор на новой вкладке всегда стоит в адресной строке, а не в поле поиска.
-- В режиме инкогнито заменить новую вкладку нельзя.
-- Внизу Chrome показывает свою полосу с названием расширения, и в версии 159 под ней не закрашивается последняя строка окна: там просвечивает то, что позади. Полоса не часть страницы, поэтому из расширения это не исправить. Скройте её правой кнопкой мыши или в «Настроить Chrome» (Customize Chrome), и линия исчезнет.
+- On a new tab the cursor always starts in the address bar, not in the search field.
+- Extensions cannot replace the new tab in Incognito.
+- Chrome shows its own footer with the extension name at the bottom. In version 159 the last pixel row of the window under this footer is not painted, so whatever is behind shows through. The footer is not part of the page, so the extension cannot fix this. Right-click the footer and choose **Hide footer on new tab page**, and the line goes away.
 
-## Как менять код
+## Changing the code
 
-Сборки и зависимостей нет. Материалы для Chrome Web Store и команда для архива лежат в [store/listing.md](store/listing.md). Цвета считаются из переменных в начале `styles.css`.
+There is no build step and there are no dependencies. All colours are derived from the variables at the top of `extension/styles.css`, and all labels in both languages are in `extension/js/i18n.js`. Chrome Web Store materials and the packaging command are in [store/listing.md](store/listing.md) (in Russian).
 
-## Лицензия
+## License
 
 [MIT](LICENSE)

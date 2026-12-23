@@ -1,5 +1,6 @@
 // «Мои сайты»: верхняя полоса. Состав и порядок задаёт только сам человек.
 import { settings, save, onSettings } from './settings.js';
+import { t } from './i18n.js';
 import { $, h, icon, favicon, shortName, toast } from './ui.js';
 import { openEditor } from './editor.js';
 import { dropZone, reorder } from './drag.js';
@@ -16,14 +17,14 @@ function insert(pin, neighbour, after) {
 
 function add() {
   openEditor({
-    heading: 'Новый сайт',
+    heading: t('newSite'),
     save: ({ url, title }) => insert({ id: crypto.randomUUID(), url, title }),
   });
 }
 
 function edit(pin) {
   openEditor({
-    heading: 'Изменить сайт',
+    heading: t('editSite'),
     ...pin,
     save: ({ url, title }) => save({
       pins: settings.pins.map((other) => (other.id === pin.id ? { ...pin, url, title } : other)),
@@ -34,8 +35,8 @@ function edit(pin) {
 function remove(pin) {
   const before = settings.pins;
   save({ pins: before.filter((other) => other.id !== pin.id) });
-  toast(`«${pin.title}» убран из ваших сайтов`, {
-    label: 'Вернуть',
+  toast(t('pinRemoved', pin.title), {
+    label: t('restore'),
     run: () => insert(pin, before[before.findIndex((other) => other.id === pin.id) + 1]?.id, false),
   });
 }
@@ -46,12 +47,12 @@ function tile(pin) {
       favicon(pin.url, pin.title, 64),
       h('span', { className: 'label' }, pin.title)),
     h('button', {
-      type: 'button', className: 'quiet', title: 'Изменить',
-      'aria-label': `Изменить «${pin.title}»`, onclick: () => edit(pin),
+      type: 'button', className: 'quiet', title: t('edit'),
+      'aria-label': t('named', t('edit'), pin.title), onclick: () => edit(pin),
     }, icon('edit')),
     h('button', {
-      type: 'button', className: 'quiet', title: 'Убрать',
-      'aria-label': `Убрать «${pin.title}»`, onclick: () => remove(pin),
+      type: 'button', className: 'quiet', title: t('remove'),
+      'aria-label': t('named', t('remove'), pin.title), onclick: () => remove(pin),
     }, icon('close')));
 }
 
@@ -59,9 +60,9 @@ function render() {
   box.replaceChildren(
     ...settings.pins.map(tile),
     h('li', { className: 'pin-add' },
-      h('button', { type: 'button', onclick: add }, icon('plus'), h('span', { className: 'label' }, 'Добавить'))),
+      h('button', { type: 'button', onclick: add }, icon('plus'), h('span', { className: 'label' }, t('add')))),
     settings.pins.length === 0
-      ? h('li', { className: 'hint' }, 'Это место для ваших сайтов. Нажмите «Добавить» или перетащите сюда ссылку из списков ниже.')
+      ? h('li', { className: 'hint' }, t('mySitesHint'))
       : '',
   );
 }
@@ -101,7 +102,7 @@ dropZone(shelf, {
   },
 });
 
-const lookOf = (s) => JSON.stringify([s.pins, s.newTab]);
+const lookOf = (s) => JSON.stringify([s.lang, s.pins, s.newTab]);
 let look = lookOf(settings);
 onSettings(() => {
   if (look !== (look = lookOf(settings))) render();

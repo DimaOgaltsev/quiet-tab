@@ -1,5 +1,6 @@
 // Нижняя часть страницы: посещаемые сайты и папки закладок.
 import { settings, save, onSettings } from './settings.js';
+import { t } from './i18n.js';
 import { $, h, icon, favicon, toast } from './ui.js';
 import { dropZone } from './drag.js';
 import {
@@ -14,7 +15,7 @@ const box = $('#groups');
 // ---------- Строки ----------
 
 const tool = (name, label, title, onclick) => h('button', {
-  type: 'button', className: 'quiet', title: label, 'aria-label': `${label}: «${title}»`, onclick,
+  type: 'button', className: 'quiet', title: label, 'aria-label': t('named', label, title), onclick,
 }, icon(name));
 
 function linkRow({ kind, id, url, title, onEdit, onHide, hideLabel }) {
@@ -23,18 +24,18 @@ function linkRow({ kind, id, url, title, onEdit, onHide, hideLabel }) {
       favicon(url, title),
       h('span', { className: 'label' }, title)),
     h('span', { className: 'tools' },
-      tool('edit', 'Изменить', title, onEdit),
+      tool('edit', t('edit'), title, onEdit),
       tool('close', hideLabel, title, onHide)));
 }
 
 const bookmarkRow = (node) => linkRow({
   kind: 'link', id: node.id, url: node.url, title: titleOf(node),
-  onEdit: () => editBookmark(node), onHide: () => hideNode(node), hideLabel: 'Убрать со страницы',
+  onEdit: () => editBookmark(node), onHide: () => hideNode(node), hideLabel: t('removeFromPage'),
 });
 
 const siteRow = (site) => linkRow({
   kind: 'site', id: site.key, url: site.url, title: site.title,
-  onEdit: () => editSite(site), onHide: () => hideSite(site), hideLabel: 'Больше не показывать',
+  onEdit: () => editSite(site), onHide: () => hideSite(site), hideLabel: t('neverShow'),
 });
 
 function toggleExpanded(id) {
@@ -51,7 +52,7 @@ function subfolder(node, shownIds) {
         type: 'button', className: 'subfolder-head', 'aria-expanded': String(open),
         data: { toggle: node.id }, onclick: () => toggleExpanded(node.id),
       }, icon('chevron'), h('span', { className: 'label' }, title)),
-      h('span', { className: 'tools' }, tool('close', 'Убрать со страницы', title, () => hideNode(node)))),
+      h('span', { className: 'tools' }, tool('close', t('removeFromPage'), title, () => hideNode(node)))),
     open && h('ul', {}, ...bookmarkRows(node, shownIds)));
 }
 
@@ -66,12 +67,12 @@ function group({ id, items, limit = Infinity, emptyText, onAdd }) {
   const head = h('header', { className: 'group-head', draggable: true, data: { drag: 'group', id } },
     h('h2', {}, h('button', {
       type: 'button', className: 'fold', 'aria-expanded': String(!folded), data: { toggle: `fold:${id}` },
-      title: `${folded ? 'Развернуть' : 'Свернуть'}. Перетащите, чтобы поменять порядок`, onclick: () => toggleCollapsed(id),
+      title: t(folded ? 'unfoldGroup' : 'foldGroup'), onclick: () => toggleCollapsed(id),
     }, h('span', { className: 'label' }, title), folded && h('span', { className: 'note' }, String(items.length)), icon('chevron'))),
     h('span', { className: 'group-tools' },
-      tool('edit', 'Переименовать группу', title, () => renameGroup(id)),
-      tool('close', 'Убрать группу со страницы', title, () => hideGroup(id))),
-    onAdd && tool('plus', 'Добавить закладку в группу', title, onAdd));
+      tool('edit', t('renameGroup'), title, () => renameGroup(id)),
+      tool('close', t('removeGroup'), title, () => hideGroup(id))),
+    onAdd && tool('plus', t('addToGroup'), title, onAdd));
   const section = h('section', { className: 'group', data: { id }, 'aria-label': title }, head);
   if (folded) {
     section.classList.add('is-folded');
@@ -87,7 +88,7 @@ function group({ id, items, limit = Infinity, emptyText, onAdd }) {
     section.append(h('button', {
       type: 'button', className: 'more', 'aria-expanded': String(open),
       data: { toggle: id }, onclick: () => toggleExpanded(id),
-    }, open ? 'Свернуть' : `Ещё ${extra}`));
+    }, open ? t('less') : t('more', extra)));
   }
   return section;
 }
@@ -95,14 +96,14 @@ function group({ id, items, limit = Infinity, emptyText, onAdd }) {
 const visitedGroup = () => group({
   id: VISITED,
   items: visitedSites().map(siteRow),
-  emptyText: 'Здесь появятся сайты, которые вы открываете чаще всего.',
+  emptyText: t('mostVisitedEmpty'),
 });
 
 const bookmarkGroup = (folder, shownIds) => group({
   id: folder.id,
   items: bookmarkRows(folder, shownIds),
   limit: PREVIEW_COUNT,
-  emptyText: linksHidden(folder) ? 'Все закладки этой папки убраны со страницы.' : 'Пока пусто. Нажмите «+» или перетащите сюда ссылку.',
+  emptyText: t(linksHidden(folder) ? 'groupAllHidden' : 'groupEmpty'),
   onAdd: folder.unmodifiable ? null : () => editBookmark(null, folder.id),
 });
 
@@ -111,12 +112,10 @@ const linksHidden = (folder) => folder.children.some((node) => settings.hiddenLi
 function emptyState() {
   const none = allLinks().length === 0;
   return h('div', { className: 'empty' },
-    h('p', {}, none
-      ? 'Закладок пока нет. Добавьте первую: она появится и здесь, и в самом Chrome.'
-      : 'Папок с закладками на странице нет. Добавьте группу или отметьте нужные папки в настройках.'),
+    h('p', {}, t(none ? 'noBookmarks' : 'noFolders')),
     none
-      ? h('button', { type: 'button', className: 'button', onclick: () => editBookmark(null, allFolders()[0]?.node.id) }, 'Добавить закладку')
-      : h('button', { type: 'button', className: 'button', onclick: () => $('#panel').showPopover() }, 'Выбрать папки'));
+      ? h('button', { type: 'button', className: 'button', onclick: () => editBookmark(null, allFolders()[0]?.node.id) }, t('addBookmark'))
+      : h('button', { type: 'button', className: 'button', onclick: () => $('#panel').showPopover() }, t('chooseFolders')));
 }
 
 // Группы разной высоты стоят плотно, без пустот под короткими: сетка состоит из строк в один пиксель,
@@ -134,14 +133,14 @@ async function render() {
   const shown = new Set(ids);
   const nodes = ids.map((id) => (id === VISITED ? visitedGroup() : bookmarkGroup(nodeOf(id), shown)));
   if (!ids.some((id) => id !== VISITED)) nodes.push(emptyState());
-  nodes.push(h('button', { type: 'button', className: 'group-add', onclick: addGroup }, icon('plus'), 'Добавить группу'));
+  nodes.push(h('button', { type: 'button', className: 'group-add', onclick: addGroup }, icon('plus'), t('addGroup')));
 
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.toggle;
   sizes.disconnect();
   box.replaceChildren(...nodes);
   pack(nodes);
   for (const node of nodes) sizes.observe(node);
-  if (focused) box.querySelector(`[data-toggle="${CSS.escape(focused)}"]`)?.focus();
+  if (focused) box.querySelector(`[data-toggle="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 
 // ---------- Перетаскивание ----------
@@ -178,7 +177,7 @@ dropZone(box, {
       if (source.kind === 'link') await chrome.bookmarks.move(source.id, place);
       else await chrome.bookmarks.create({ ...place, title: source.title, url: source.url });
     } catch {
-      toast('Chrome не разрешает менять эту папку.');
+      toast(t('folderLocked'));
     }
   },
 });
@@ -204,7 +203,7 @@ for (const name of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildre
 }
 
 const lookOf = (s) => JSON.stringify([
-  s.folders, s.collapsed, s.hiddenGroups, s.groupNames, s.expanded, s.newTab, s.hiddenLinks, s.pins, s.sites, s.siteCount, s.siteOrder, s.siteEdits, s.hiddenSites,
+  s.lang, s.folders, s.collapsed, s.hiddenGroups, s.groupNames, s.expanded, s.newTab, s.hiddenLinks, s.pins, s.sites, s.siteCount, s.siteOrder, s.siteEdits, s.hiddenSites,
 ]);
 let look = lookOf(settings);
 onSettings(() => {

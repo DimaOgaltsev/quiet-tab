@@ -1,6 +1,7 @@
 // Одно поле: закладки находятся по мере ввода, Enter ищет в поисковике,
 // который выбран в настройках Chrome.
 import { settings } from './settings.js';
+import { t } from './i18n.js';
 import { $, h, icon, favicon, hostOf, openUrl } from './ui.js';
 import { allLinks, titleOf } from './bookmarks.js';
 
@@ -60,9 +61,9 @@ function update() {
   const url = asUrl(text);
   rows = [
     url
-      ? { view: [icon('open'), `Открыть ${text}`], run: (newTab) => openUrl(url, newTab) }
+      ? { view: [icon('open'), t('openAddress', text)], run: (newTab) => openUrl(url, newTab) }
       : {
-          view: [icon('search'), `Искать «${text}»`],
+          view: [icon('search'), t('searchFor', text)],
           run: (newTab) => chrome.search.query({ text, disposition: newTab ? 'NEW_TAB' : 'CURRENT_TAB' }),
         },
     ...findBookmarks(text).map((node) => ({

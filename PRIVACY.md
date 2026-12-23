@@ -1,31 +1,33 @@
-# Политика конфиденциальности «Тихой вкладки»
+# Quiet Tab privacy policy
 
-Действует с 23 декабря 2026 года.
+**English** · [Русский](PRIVACY.ru.md)
 
-**Коротко:** расширение ничего не собирает и никуда не отправляет. Всё, что оно читает, остаётся в вашем браузере.
+Effective from December 23, 2026.
 
-## Какие данные использует расширение
+**In short:** the extension does not collect anything or send anything anywhere. Everything it reads stays in your browser.
 
-| Данные | Зачем | Где хранятся |
+## What data the extension uses
+
+| Data | Purpose | Where it is stored |
 | --- | --- | --- |
-| Закладки Chrome | Показать их на новой вкладке. Добавление, правка и перенос закладок, создание и переименование групп меняют закладки Chrome, только когда вы делаете это сами. | В Chrome. Расширение копий не хранит. |
-| Частые сайты и история за последние 90 дней: адреса, заголовки, число посещений | Составить список «Часто посещаемые» | Только в памяти открытой вкладки |
-| Сайты, которые вы закрепили, переименовали, переставили или убрали со страницы, и другие настройки | Запомнить вид страницы | В хранилище расширения на вашем устройстве |
-| Фото для фона, если вы его выбрали | Показать фон | В хранилище расширения на вашем устройстве |
-| Текст в строке поиска | Найти закладку или выполнить поиск | Не хранится |
+| Chrome bookmarks | To show them on the new tab. Adding, editing and moving bookmarks, and creating and renaming groups, change your Chrome bookmarks only when you do it yourself. | In Chrome. The extension keeps no copies. |
+| Top sites and history for the last 90 days: addresses, titles, number of visits | To build the Most visited list | Only in the memory of the open tab |
+| Sites you pinned, renamed, reordered or removed from the page, and other settings | To remember how the page looks | In the extension storage on your device |
+| Background photo, if you chose one | To show the background | In the extension storage on your device |
+| Text in the search field | To find a bookmark or run a search | Not stored |
 
-## Кому передаются данные
+## Who receives the data
 
-Никому. У расширения нет сервера, аналитики, рекламы и стороннего кода, а сетевые запросы со страницы запрещены в её настройках.
+No one. The extension has no server, analytics, ads or third-party code, and its settings forbid network requests from the page.
 
-Когда вы нажимаете Enter в строке поиска, Chrome открывает результаты в вашей поисковой системе. Дальше действует политика этой системы. Так же открываются и сайты по ссылкам.
+When you press Enter in the search field, Chrome opens the results in your search engine. From then on, that engine's policy applies. Sites you open from links work the same way.
 
-Данные не продаются и не используются для рекламы или оценки кредитоспособности. Использование данных соответствует [правилам Chrome Web Store](https://developer.chrome.com/docs/webstore/program-policies/limited-use), включая требования об ограниченном использовании.
+Data is not sold and is not used for advertising or to assess creditworthiness. The use of data complies with the [Chrome Web Store policies](https://developer.chrome.com/docs/webstore/program-policies/limited-use), including the Limited Use requirements.
 
-## Как удалить данные
+## How to delete the data
 
-Удалите расширение: вместе с ним исчезнут настройки, закреплённые сайты и фото. Закладки и история Chrome останутся.
+Remove the extension: its settings, pinned sites and photo are deleted with it. Your Chrome bookmarks and history remain.
 
-## Изменения и вопросы
+## Changes and questions
 
-Новая версия политики появится на этой же странице с новой датой. Вопрос можно задать в разделе [Issues](https://github.com/DimaOgaltsev/quiet-tab/issues) на GitHub.
+A new version of this policy will appear on this page with a new date. You can ask a question in [Issues](https://github.com/DimaOgaltsev/quiet-tab/issues) on GitHub.

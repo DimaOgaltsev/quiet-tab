@@ -3,6 +3,7 @@
 (() => {
   const KEY = 'settings';
   const defaults = {
+    lang: 'auto',       // auto | ru | en
     theme: 'auto',      // auto | light | dark
     tone: 'mist',       // mist | sage | linen | clay | graphite
     photo: null,        // { version, preview }, сам файл лежит в IndexedDB
@@ -34,8 +35,12 @@
     }
   }
 
+  // До версии 1.3 страница была только на русском: тем, кто уже ею пользуется, язык не меняем.
+  const restore = (saved) => ({ ...defaults, ...(saved && { lang: 'ru' }), ...saved });
+
   function apply(s) {
     const root = document.documentElement;
+    root.lang = s.lang !== 'auto' ? s.lang : /^ru\b/.test(chrome.i18n.getUILanguage()) ? 'ru' : 'en';
     root.dataset.theme = s.theme;
     root.dataset.tone = s.tone;
     root.dataset.scale = s.scale;
@@ -47,7 +52,7 @@
   }
 
   const stored = read();
-  const settings = { ...defaults, ...stored };
+  const settings = restore(stored);
   apply(settings);
-  globalThis.startPage = { KEY, defaults, settings, read, apply, isFresh: !stored };
+  globalThis.startPage = { KEY, settings, read, restore, apply, isFresh: !stored };
 })();

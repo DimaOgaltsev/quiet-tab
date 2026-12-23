@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="ru">
+<html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Новая вкладка</title>
+  <title data-t="pageTitle"></title>
   <script src="js/boot.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="icons/32.png">
+  <script type="module" src="js/i18n.js" blocking="render"></script>
   <script type="module" src="js/main.js"></script>
 </head>
-<body>
+<body tabindex="-1" autofocus>
   <svg hidden>
     <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.75" cy="8.75" r="5.25"/><path d="m12.75 12.75 4 4"/></symbol>
     <symbol id="i-open" viewBox="0 0 20 20"><path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5"/></symbol>
@@ -23,7 +24,7 @@
 
   <div class="backdrop" aria-hidden="true"><img id="photo" alt=""></div>
 
-  <button type="button" class="quiet tune" popovertarget="panel" aria-label="Настройки" title="Настройки">
+  <button type="button" class="quiet tune" popovertarget="panel" data-t-aria-label="settings" data-t-title="settings">
     <svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg>
   </button>
 
@@ -35,81 +36,87 @@
       </div>
       <div class="search" role="search">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="query" type="text" role="combobox" aria-label="Поиск в интернете и закладках"
+        <input id="query" type="text" role="combobox" data-t-aria-label="searchHint"
           aria-controls="results" aria-expanded="false" aria-autocomplete="list"
-          placeholder="Поиск в интернете и закладках" autocomplete="off" spellcheck="false">
-        <ul id="results" role="listbox" aria-label="Варианты" hidden></ul>
+          data-t-placeholder="searchHint" autocomplete="off" spellcheck="false">
+        <ul id="results" role="listbox" data-t-aria-label="suggestions" hidden></ul>
       </div>
     </header>
 
-    <nav class="shelf" aria-label="Мои сайты"><ul id="pins"></ul></nav>
+    <nav class="shelf" data-t-aria-label="mySites"><ul id="pins"></ul></nav>
     <div id="groups"></div>
   </main>
 
-  <aside id="panel" popover aria-label="Настройки">
+  <aside id="panel" popover data-t-aria-label="settings">
     <form>
       <header>
-        <h2>Настройки</h2>
-        <button type="button" class="quiet" popovertarget="panel" popovertargetaction="hide" aria-label="Закрыть" title="Закрыть">
+        <h2 data-t="settings"></h2>
+        <button type="button" class="quiet" popovertarget="panel" popovertargetaction="hide" data-t-aria-label="close" data-t-title="close">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </header>
 
       <section>
-        <h3>Оформление</h3>
+        <h3 data-t="appearance"></h3>
         <fieldset class="segments">
-          <legend>Тема</legend>
-          <label><input type="radio" name="theme" value="auto"><span>Авто</span></label>
-          <label><input type="radio" name="theme" value="light"><span>Светлая</span></label>
-          <label><input type="radio" name="theme" value="dark"><span>Тёмная</span></label>
+          <legend data-t="theme"></legend>
+          <label><input type="radio" name="theme" value="auto"><span data-t="auto"></span></label>
+          <label><input type="radio" name="theme" value="light"><span data-t="light"></span></label>
+          <label><input type="radio" name="theme" value="dark"><span data-t="dark"></span></label>
         </fieldset>
         <fieldset class="tones">
-          <legend>Оттенок</legend>
-          <label title="Туман"><input type="radio" name="tone" value="mist" aria-label="Туман"><span data-tone="mist"></span></label>
-          <label title="Шалфей"><input type="radio" name="tone" value="sage" aria-label="Шалфей"><span data-tone="sage"></span></label>
-          <label title="Лён"><input type="radio" name="tone" value="linen" aria-label="Лён"><span data-tone="linen"></span></label>
-          <label title="Глина"><input type="radio" name="tone" value="clay" aria-label="Глина"><span data-tone="clay"></span></label>
-          <label title="Графит"><input type="radio" name="tone" value="graphite" aria-label="Графит"><span data-tone="graphite"></span></label>
+          <legend data-t="tone"></legend>
+          <label data-t-title="mist"><input type="radio" name="tone" value="mist" data-t-aria-label="mist"><span data-tone="mist"></span></label>
+          <label data-t-title="sage"><input type="radio" name="tone" value="sage" data-t-aria-label="sage"><span data-tone="sage"></span></label>
+          <label data-t-title="linen"><input type="radio" name="tone" value="linen" data-t-aria-label="linen"><span data-tone="linen"></span></label>
+          <label data-t-title="clay"><input type="radio" name="tone" value="clay" data-t-aria-label="clay"><span data-tone="clay"></span></label>
+          <label data-t-title="graphite"><input type="radio" name="tone" value="graphite" data-t-aria-label="graphite"><span data-tone="graphite"></span></label>
         </fieldset>
         <fieldset class="segments">
-          <legend>Размер</legend>
-          <label><input type="radio" name="scale" value="s"><span>Мельче</span></label>
-          <label><input type="radio" name="scale" value="m"><span>Обычный</span></label>
-          <label><input type="radio" name="scale" value="l"><span>Крупнее</span></label>
+          <legend data-t="size"></legend>
+          <label><input type="radio" name="scale" value="s"><span data-t="smaller"></span></label>
+          <label><input type="radio" name="scale" value="m"><span data-t="normal"></span></label>
+          <label><input type="radio" name="scale" value="l"><span data-t="larger"></span></label>
+        </fieldset>
+        <fieldset class="segments">
+          <legend data-t="language"></legend>
+          <label><input type="radio" name="lang" value="auto"><span data-t="auto"></span></label>
+          <label><input type="radio" name="lang" value="ru"><span lang="ru">Русский</span></label>
+          <label><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
         </fieldset>
         <div class="row">
-          <span>Фото на фоне</span>
+          <span data-t="photo"></span>
           <span class="actions">
-            <button type="button" class="button" id="photo-remove">Убрать</button>
-            <button type="button" class="button" id="photo-pick">Выбрать фото</button>
+            <button type="button" class="button" id="photo-remove" data-t="remove"></button>
+            <button type="button" class="button" id="photo-pick"></button>
           </span>
           <input type="file" id="photo-file" accept="image/*" hidden>
         </div>
-        <label class="row" id="dim-row"><span>Приглушить фото</span>
+        <label class="row" id="dim-row"><span data-t="dimPhoto"></span>
           <input type="range" name="dim" min="40" max="90" step="5"><output id="dim-value"></output></label>
       </section>
 
       <section>
-        <h3>На странице</h3>
-        <label class="row"><span>Часы и дата</span><input type="checkbox" class="switch" name="clock"></label>
-        <label class="row"><span>Поиск</span><input type="checkbox" class="switch" name="search"></label>
-        <label class="row"><span>Мои сайты</span><input type="checkbox" class="switch" name="shelf"></label>
-        <label class="row"><span>Часто посещаемые</span><input type="checkbox" class="switch" name="sites"></label>
-        <label class="row" id="count-row"><span>Сколько сайтов</span>
+        <h3 data-t="onPage"></h3>
+        <label class="row"><span data-t="clock"></span><input type="checkbox" class="switch" name="clock"></label>
+        <label class="row"><span data-t="search"></span><input type="checkbox" class="switch" name="search"></label>
+        <label class="row"><span data-t="mySites"></span><input type="checkbox" class="switch" name="shelf"></label>
+        <label class="row"><span data-t="mostVisited"></span><input type="checkbox" class="switch" name="sites"></label>
+        <label class="row" id="count-row"><span data-t="siteCount"></span>
           <input type="range" name="siteCount" min="4" max="12"><output id="count-value"></output></label>
-        <label class="row"><span>Открывать ссылки в новой вкладке</span><input type="checkbox" class="switch" name="newTab"></label>
+        <label class="row"><span data-t="openInNewTab"></span><input type="checkbox" class="switch" name="newTab"></label>
       </section>
 
       <section>
-        <h3>Папки закладок</h3>
-        <p class="hint">Отмеченные папки видны на странице отдельными группами.</p>
+        <h3 data-t="folders"></h3>
+        <p class="hint" data-t="foldersNote"></p>
         <div id="folders"></div>
-        <button type="button" class="button" id="manager">Открыть диспетчер закладок</button>
+        <button type="button" class="button" id="manager" data-t="bookmarkManager"></button>
       </section>
 
       <section id="hidden-section">
-        <h3>Убрано со страницы</h3>
-        <p class="hint">В закладках и истории Chrome всё это осталось.</p>
+        <h3 data-t="removed"></h3>
+        <p class="hint" data-t="removedNote"></p>
         <ul id="hidden-list"></ul>
       </section>
     </form>
@@ -118,15 +125,15 @@
   <dialog id="editor" aria-labelledby="editor-title">
     <form>
       <h2 id="editor-title"></h2>
-      <label id="editor-url">Адрес<input name="url" type="text" inputmode="url" placeholder="example.com" autocomplete="off" spellcheck="false" required aria-describedby="editor-error"></label>
-      <label>Название<input name="title" type="text" placeholder="Если не заполнить, будет имя сайта" autocomplete="off"></label>
-      <label id="editor-folder">Папка<select name="parent"></select></label>
+      <label id="editor-url"><span data-t="address"></span><input name="url" type="text" inputmode="url" placeholder="example.com" autocomplete="off" spellcheck="false" required aria-describedby="editor-error"></label>
+      <label><span data-t="name"></span><input name="title" type="text" autocomplete="off"></label>
+      <label id="editor-folder"><span data-t="folder"></span><select name="parent"></select></label>
       <p id="editor-note" class="hint"></p>
       <p id="editor-error" role="alert"></p>
       <div id="editor-more"></div>
       <footer>
-        <button type="button" class="button" id="editor-cancel">Отмена</button>
-        <button type="submit" class="button primary" id="editor-save">Сохранить</button>
+        <button type="button" class="button" id="editor-cancel" data-t="cancel"></button>
+        <button type="submit" class="button primary" id="editor-save"></button>
       </footer>
     </form>
   </dialog>

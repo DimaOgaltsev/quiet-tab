@@ -1,5 +1,6 @@
 // Панель настроек. Поля формы называются так же, как ключи настроек.
 import { settings, save, onSettings } from './settings.js';
+import { t } from './i18n.js';
 import { $, h } from './ui.js';
 import {
   VISITED, allFolders, groupTitle, hideGroup, linksIn, nodeOf, showGroup, showNode, shownFolders, titleOf,
@@ -19,7 +20,7 @@ function fill() {
     else if (field.type === 'checkbox') field.checked = settings[field.name];
     else field.value = settings[field.name];
   }
-  $('#photo-pick').textContent = settings.photo ? 'Заменить фото' : 'Выбрать фото';
+  $('#photo-pick').textContent = t(settings.photo ? 'replacePhoto' : 'choosePhoto');
   $('#photo-remove').hidden = !settings.photo;
   $('#dim-row').hidden = !settings.photo;
   $('#count-row').hidden = !settings.sites;
@@ -31,13 +32,13 @@ function fillHidden() {
   const row = (title, note, restore) => h('li', {},
     h('span', { className: 'label', title }, title),
     h('span', { className: 'note' }, note),
-    h('button', { type: 'button', className: 'button', 'aria-label': `Вернуть «${title}»`, onclick: restore }, 'Вернуть'));
+    h('button', { type: 'button', className: 'button', 'aria-label': t('named', t('restore'), title), onclick: restore }, t('restore')));
   const groups = [...(settings.sites ? [] : [VISITED]), ...settings.hiddenGroups.filter(nodeOf)];
   const rows = [
-    ...groups.map((id) => row(groupTitle(id), 'группа', () => showGroup(id))),
-    ...settings.hiddenSites.map((url) => row(hiddenSiteName(url), 'сайт', () => showSite(url))),
+    ...groups.map((id) => row(groupTitle(id), t('kindGroup'), () => showGroup(id))),
+    ...settings.hiddenSites.map((url) => row(hiddenSiteName(url), t('kindSite'), () => showSite(url))),
     ...settings.hiddenLinks.map(nodeOf).filter(Boolean)
-      .map((node) => row(titleOf(node), node.url === undefined ? 'папка' : 'закладка', () => showNode(node.id))),
+      .map((node) => row(titleOf(node), t(node.url === undefined ? 'kindFolder' : 'kindBookmark'), () => showNode(node.id))),
   ];
   $('#hidden-list').replaceChildren(...rows);
   $('#hidden-section').hidden = rows.length === 0;
@@ -54,7 +55,7 @@ function fillFolders() {
     row.style.setProperty('--depth', depth);
     return row;
   }));
-  if (focused) $(`[data-folder="${CSS.escape(focused)}"]`, panel)?.focus();
+  if (focused) $(`[data-folder="${CSS.escape(focused)}"]`, panel)?.focus({ preventScroll: true });
 }
 
 form.addEventListener('input', ({ target }) => {

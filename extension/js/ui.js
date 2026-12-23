@@ -1,4 +1,6 @@
 // Мелкие помощники для разметки.
+import { t } from './i18n.js';
+
 export const $ = (selector, root = document) => root.querySelector(selector);
 
 export function h(tag, props = {}, ...children) {
@@ -131,7 +133,7 @@ export async function openUrl(url, newTab) {
   try {
     await (newTab ? chrome.tabs.create({ url }) : chrome.tabs.update({ url }));
   } catch {
-    toast('Chrome не разрешает открыть этот адрес отсюда. Скопируйте его в адресную строку.');
+    toast(t('cannotOpen'));
   }
 }
 

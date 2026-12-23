@@ -1,4 +1,5 @@
 // Своё фото на фоне. Файл уменьшается и хранится только на этом компьютере.
+import { t } from './i18n.js';
 import { settings, save, onSettings } from './settings.js';
 import { $, toast } from './ui.js';
 
@@ -36,7 +37,7 @@ export async function setPhoto(file) {
     await store('readwrite', (files) => files.put(blob, 'photo'));
     save({ photo: { version: Date.now(), preview: draw(bitmap, 24).toDataURL('image/webp', 0.6) } });
   } catch {
-    toast('Не получилось открыть этот файл. Подойдут JPG, PNG, WebP и AVIF.');
+    toast(t('badPhoto'));
   }
 }
 

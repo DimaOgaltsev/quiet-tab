@@ -1,4 +1,5 @@
 // Одно окно правки для моих сайтов, посещённых, закладок и групп.
+import { t } from './i18n.js';
 import { $, hostOf } from './ui.js';
 
 const dialog = $('#editor');
@@ -11,7 +12,7 @@ let withUrl = true;
 // askUrl: false — спросить только название (для групп).
 // more: дополнительная разметка под полями.
 export function openEditor({
-  heading, note = '', title = '', url = '', folders = null, parentId = '', askUrl = true, more = [], action = 'Сохранить', save,
+  heading, note = '', title = '', url = '', folders = null, parentId = '', askUrl = true, more = [], action = t('save'), save,
 }) {
   onSave = save;
   withUrl = askUrl;
@@ -25,7 +26,7 @@ export function openEditor({
   fields.url.required = askUrl;
   fields.url.value = url;
   fields.title.value = title;
-  fields.title.placeholder = askUrl ? 'Если не заполнить, будет имя сайта' : 'Например, «Работа»';
+  fields.title.placeholder = askUrl ? t('nameHint') : t('groupNameHint');
   fields.parent.replaceChildren(...(folders ?? []).map(({ id, label }) => new Option(label, id)));
   fields.parent.value = parentId;
   dialog.showModal();
@@ -55,14 +56,14 @@ form.addEventListener('submit', async (event) => {
   const url = withUrl ? parseUrl(fields.url.value) : null;
   const title = fields.title.value.trim();
   if (withUrl && !url) {
-    return fail('Проверьте адрес. Он выглядит так: example.com или https://example.com/page', fields.url);
+    return fail(t('badAddress'), fields.url);
   }
-  if (!withUrl && !title) return fail('Введите название группы.', fields.title);
+  if (!withUrl && !title) return fail(t('noGroupName'), fields.title);
   try {
     await onSave({ url, title: title || hostOf(url) || url, parentId: fields.parent.value });
     dialog.close();
   } catch {
-    fail(withUrl ? 'Chrome не сохранил закладку. Попробуйте выбрать другую папку.' : 'Chrome не сохранил папку. Попробуйте ещё раз.');
+    fail(t(withUrl ? 'bookmarkNotSaved' : 'folderNotSaved'));
   }
 });
 
