@@ -33,7 +33,7 @@ After the code changes, click the round arrow on the extension card in `chrome:/
 - **Groups.** Click a heading to fold or unfold a group. Drag the heading to move it, use the pencil to rename it and the cross to take it off the page. Add group creates a folder in Chrome's Other bookmarks or shows an existing one, including groups you removed earlier.
 - **Removed from the page.** Every group and row you removed from the lower part of the page is listed in the settings and can be brought back.
 - **Weather.** A four-day forecast next to the clock. Choose a city, and switch between °C and °F in the settings.
-- **News.** Short summaries from the feeds you choose, one glance per story. Rate a story to see more or less of its topic, or remove its source with the cross. Topics can also be set directly in the settings. Political news sources are off until you select them.
+- **News.** A small picture and a short summary from the feeds you choose, one glance per story. Rate a story to see more or less of its topic, or remove its source with the cross. Topics can also be set directly in the settings. Political news sources are off until you select them.
 - **Search.** Bookmarks appear as you type. Enter searches with the engine selected in Chrome.
 - **Settings** (the icon in the top right corner). Theme, tint, size, language, your own background photo, what the page shows and which folders appear.
 - **Language.** English and Russian. By default the page follows Chrome: Russian if Chrome is in Russian, English otherwise.
@@ -45,7 +45,7 @@ There is no server of ours, no analytics and no third-party code. Settings, My s
 The page goes online only in two cases, and only after you turn them on:
 
 - **Weather:** [Open-Meteo](https://open-meteo.com/) receives the city name you search for and the coordinates of the city you choose. The page does not detect your location.
-- **News:** feeds are loaded directly from the news sites you selected, without cookies. What you like and open is never sent to anyone: stories are chosen in your browser.
+- **News:** feeds and pictures are loaded directly from the news sites you selected and their image servers, without cookies. If a feed has no pictures, the page reads the picture address from the article page. What you like and open is never sent to anyone: stories are chosen in your browser.
 
 As with any request, these services see your IP address. The page cannot contact any other address: `content_security_policy` in `manifest.json` lists the allowed ones.
 

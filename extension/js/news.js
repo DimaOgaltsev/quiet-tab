@@ -2,10 +2,11 @@
 import { settings, save } from './settings.js';
 import { t, language } from './i18n.js';
 import { toast } from './ui.js';
-import { load } from './net.js';
+import { load, loadUntil } from './net.js';
 import { FEEDS, feedOf, topicsOf } from './feeds.js';
 
 const KEY = 'news';
+const FORMAT = 2; // сменить, когда в сохранённых новостях появляется новое: ленты обновятся сразу
 const MINUTE = 60_000;
 const PER_FEED = 40;
 const GIST = 220; // знаков в кратком изложении
@@ -15,7 +16,8 @@ const loading = new Set();
 export const onNews = (listener) => listeners.add(listener);
 const announce = () => { for (const listener of listeners) listener(); };
 
-// { id ленты: { next: когда обновить, failed, stories: [{ url, title, text, time, topics }] } }
+// { id ленты: { format, next: когда обновить, failed, stories: [{ url, title, text, time, topics, image, full }] } }
+// image: адрес картинки, '' — её нет, не задан — ещё не искали. full: уменьшенной копии нет, нужен оригинал.
 function read() {
   try {
     return JSON.parse(localStorage.getItem(KEY)) ?? {};
@@ -36,7 +38,7 @@ function plain(markup) {
 }
 
 const NOISE = [
-  /\s*(Читать (далее|дальше|полностью)|Read more|Continue reading|Read the full story)[\s\S]*$/i,
+  /\s*(Читать (далее|дальше|полностью)|Read more|Continue reading|Read the full story)[\s\S]*$/,
   /\s*The post [\s\S]* appeared first on [\s\S]*$/,
   /\s*Источник(и)? (изображени[яй]|фото)\s*:[\s\S]*$/i,
 ];
@@ -54,6 +56,19 @@ export function gist(description, title) {
   return `${text.slice(0, GIST).replace(/[\s,;:–—-]+\S*$/, '')}…`;
 }
 
+// Картинки берём только с адресов, разрешённых в manifest.json: остальные браузер не пустит.
+const allowed = chrome.runtime.getManifest().content_security_policy.extension_pages
+  .match(/img-src ([^;]*)/)[1].split(' ').filter((start) => start.startsWith('https:'))
+  .map((start) => start.replace(/\/?$/, '/'));
+const isPicture = (url) => allowed.some((start) => url?.startsWith(start)) && !/\.(mp4|webm|mp3)\b/i.test(url);
+
+function pictureIn(item, markup) {
+  const attached = ['media:thumbnail', 'media:content', 'enclosure']
+    .flatMap((name) => [...item.getElementsByTagName(name)].map((node) => node.getAttribute('url')));
+  return attached.find(isPicture)
+    ?? [...new DOMParser().parseFromString(markup, 'text/html').images].map((img) => img.getAttribute('src')).find(isPicture);
+}
+
 function parse(xml, feed) {
   const page = new DOMParser().parseFromString(xml, 'text/xml');
   const stories = [];
@@ -65,7 +80,8 @@ function parse(xml, feed) {
     if (!title || !time || !/^https?:\/\//.test(url)) continue;
     const text = gist(plain(field('description', 'summary', 'content', 'content:encoded')), title);
     const labels = [...item.getElementsByTagName('category')].map((node) => node.getAttribute('term') ?? node.textContent).join(' ');
-    stories.push({ url, title, text, time, topics: topicsOf(`${title} ${title} ${text} ${labels}`, feed) });
+    const image = pictureIn(item, `${field('description', 'summary')} ${field('content:encoded', 'content')}`);
+    stories.push({ url, title, text, time, topics: topicsOf(`${title} ${title} ${text} ${labels}`, feed), ...(image && { image }) });
   }
   if (stories.length === 0) throw new Error(`empty feed: ${feed.url}`);
   return stories;
@@ -78,21 +94,59 @@ async function refreshFeed(id) {
   let result;
   try {
     const feed = feedOf(id);
-    result = { next: Date.now() + 30 * MINUTE, stories: parse(await (await load(feed.url)).text(), feed) };
+    const stories = parse(await (await load(feed.url)).text(), feed);
+    const known = new Map(read()[id]?.stories.map((story) => [story.url, story]));
+    result = {
+      next: Date.now() + 30 * MINUTE,
+      stories: stories.map((story) => ({ image: known.get(story.url)?.image, full: known.get(story.url)?.full, ...story })),
+    };
   } catch {
     result = { next: Date.now() + 2 * MINUTE, failed: true, stories: read()[id]?.stories ?? [] };
   }
   loading.delete(id);
-  localStorage.setItem(KEY, JSON.stringify({ ...read(), [id]: result }));
+  localStorage.setItem(KEY, JSON.stringify({ ...read(), [id]: { format: FORMAT, ...result } }));
 }
 
 export async function refreshNews() {
   if (!settings.news) return;
   const saved = read();
-  const stale = sources().filter((id) => !loading.has(id) && !(saved[id]?.next > Date.now()));
+  const stale = sources().filter((id) => !loading.has(id) && !(saved[id]?.format === FORMAT && saved[id].next > Date.now()));
   if (stale.length === 0) return;
   await Promise.all(stale.map(refreshFeed));
   announce();
+}
+
+// ---------- Картинки ----------
+
+export function remember({ source, url }, what) {
+  const saved = read();
+  const story = saved[source]?.stories.find((other) => other.url === url);
+  if (!story) return;
+  Object.assign(story, what);
+  localStorage.setItem(KEY, JSON.stringify(saved));
+}
+
+const MARK = /<meta[^>]+og:image["'][^>]*>/i;
+const searches = new Map();
+
+async function search(story) {
+  try {
+    const page = new DOMParser().parseFromString(await loadUntil(story.url, MARK), 'text/html');
+    const url = page.querySelector('meta[property="og:image"], meta[name="og:image"]')?.content;
+    const image = isPicture(url) ? url : '';
+    remember(story, { image });
+    return image;
+  } catch {
+    return ''; // попробуем в следующей вкладке
+  }
+}
+
+// Если в ленте картинок нет, берём ту, что издание указало на странице статьи.
+export async function findPicture(story) {
+  const feed = feedOf(story.source);
+  if (!feed.pages || new URL(story.url).origin !== new URL(feed.url).origin) return '';
+  if (!searches.has(story.url)) searches.set(story.url, search(story));
+  return searches.get(story.url);
 }
 
 // off: ещё не включали, none: убраны все источники, loading, failed, ready

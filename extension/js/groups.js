@@ -8,9 +8,9 @@ import {
   loadBookmarks, moveGroup, nodeOf, renameGroup, titleOf, toggleCollapsed, visibleIn,
 } from './bookmarks.js';
 import { editSite, hideSite, loadVisited, moveSite, visitedSites } from './visited.js';
-import { feedOf } from './feeds.js';
+import { feedOf, smaller } from './feeds.js';
 import {
-  addSources, defaultSources, newsState, onNews, opened, rate, refreshNews, removeSource, topicNames, topStories,
+  addSources, defaultSources, findPicture, newsState, onNews, opened, rate, refreshNews, remember, removeSource, topicNames, topStories,
 } from './news.js';
 
 const PREVIEW_COUNT = 8;
@@ -124,6 +124,26 @@ function timeAgo(time) {
   return new Intl.RelativeTimeFormat(locale(), { style: 'short', numeric: 'auto' }).format(-amount, unit);
 }
 
+// Пока картинка загружается или если её нет, на её месте значок темы.
+async function illustrate(card, story) {
+  const url = story.image ?? await findPicture(story);
+  if (!url) return;
+  const box = $('.story-picture', card);
+  const small = story.full ? url : smaller(url);
+  const img = h('img', {
+    alt: '', draggable: false, loading: 'lazy', referrerPolicy: 'no-referrer', src: small,
+    onload: () => {
+      box.classList.add('is-loaded');
+      if (img.src !== small) remember(story, { full: true });
+    },
+    onerror: () => {
+      if (small !== url && img.src === small) img.src = url;
+      else img.remove();
+    },
+  });
+  box.append(img);
+}
+
 function storyCard(story) {
   const { name } = feedOf(story.source);
   const topics = topicNames(story);
@@ -132,7 +152,11 @@ function storyCard(story) {
     h('a', {
       href: story.url, target: settings.newTab ? '_blank' : '', title: story.title,
       onclick: () => opened(story), onauxclick: () => opened(story),
-    }, h('span', { className: 'story-title' }, story.title), story.text && h('span', { className: 'story-text' }, story.text)),
+    },
+    h('span', { className: 'story-head' },
+      h('span', { className: 'story-picture' }, icon(`topic-${story.topics[0]}`)),
+      h('span', { className: 'story-title' }, story.title)),
+    story.text && h('span', { className: 'story-text' }, story.text)),
     h('footer', {},
       h('span', { className: 'note label' }, `${name} · ${timeAgo(story.time)}`),
       h('span', { className: 'story-tools' },
@@ -155,14 +179,17 @@ function newsGroup() {
     loading: () => [hint(t('newsLoading'))],
     failed: () => [hint(t('newsFailed')), button(t('retry'), () => addSources(settings.newsSources))],
   }[state];
+  const stories = state === 'ready' ? topStories(NEWS_COUNT * 2) : [];
+  const cards = stories.map(storyCard);
   const section = group({
     id: NEWS,
-    items: state === 'ready' ? topStories(NEWS_COUNT * 2).map(storyCard) : [],
+    items: cards,
     limit: NEWS_COUNT,
     empty: empty?.(),
     action: state === 'off' ? null : tool('tune', t('tuneNews'), groupTitle(NEWS), openNewsSettings),
   });
   section.classList.add('is-wide');
+  stories.forEach((story, i) => { if (section.contains(cards[i])) illustrate(cards[i], story); });
   return section;
 }
 

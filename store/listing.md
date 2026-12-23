@@ -23,7 +23,7 @@ git archive --format=zip -o quiet-tab.zip HEAD:extension
 > • Группы. Их можно создавать, сворачивать, переименовывать, переставлять, убирать и возвращать.
 > • Часто посещаемые. Список собирается сам. Сайт, который вы убрали, больше не появится.
 > • Погода. Прогноз на четыре дня для города, который вы выберете.
-> • Новости. Краткая суть из выбранных вами лент. Интересные темы можно показывать чаще, а ненужный источник убрать одним щелчком.
+> • Новости. Маленькая картинка и краткая суть из выбранных вами лент. Интересные темы можно показывать чаще, а ненужный источник убрать одним щелчком.
 > • Поиск. Одно поле для закладок и интернета. Работает ваша поисковая система из настроек Chrome.
 > • Оформление. Светлая и тёмная тема, пять спокойных оттенков, три размера, своё фото на фоне.
 >
@@ -38,7 +38,7 @@ git archive --format=zip -o quiet-tab.zip HEAD:extension
 > • Groups. Create, collapse, rename, reorder, remove and restore them.
 > • Most visited. The list builds itself. A site you removed will not appear again.
 > • Weather. A four-day forecast for the city you choose.
-> • News. Short summaries from the feeds you select. See more of the topics you like and remove a source in one click.
+> • News. A small picture and a short summary from the feeds you select. See more of the topics you like and remove a source in one click.
 > • Search. One field for bookmarks and the web. It uses the search engine selected in Chrome.
 > • Appearance. Light and dark themes, five calm tints, three sizes and your own background photo.
 >
@@ -58,7 +58,7 @@ git archive --format=zip -o quiet-tab.zip HEAD:extension
 | `favicon` | Показывает значки сайтов рядом со ссылками из кэша Chrome, без запросов к сети. |
 | `search` | Выполняет поиск в системе, которую пользователь выбрал в Chrome. |
 | `storage` | Хранит настройки страницы на устройстве. |
-| Доступ к сайтам (`optional_host_permissions`) | Загружает открытые RSS-ленты изданий из списка. Без этого доступа браузер блокирует чтение лент. Запрашивается, только когда пользователь включает новости или добавляет источник, и отзывается, когда он убирает источник. Содержимое других страниц этих сайтов расширение не читает и не меняет. |
+| Доступ к сайтам (`optional_host_permissions`) | Загружает открытые RSS-ленты изданий из списка. Без этого доступа браузер блокирует чтение лент. Запрашивается, только когда пользователь включает новости или добавляет источник, и отзывается, когда он убирает источник. Если в ленте нет картинок, расширение читает страницу показанной статьи, чтобы узнать адрес её картинки (`og:image`). Больше ничего на этих сайтах оно не читает и не меняет. |
 
 **Remote code:** нет, не используется. Ленты и прогноз читаются как данные, разметка из лент превращается в простой текст.
 

@@ -3,7 +3,7 @@
   "name": "__MSG_name__",
   "description": "__MSG_description__",
   "default_locale": "en",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "minimum_chrome_version": "125",
   "icons": {
     "16": "icons/16.png",
@@ -30,7 +30,8 @@
     "https://www.sciencedaily.com/*",
     "https://www.nasa.gov/*"
   ],
+  "cross_origin_embedder_policy": { "value": "credentialless" },
   "content_security_policy": {
-    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://neurohive.io https://3dnews.ru https://naked-science.ru https://incrussia.ru https://vc.ru https://dtf.ru https://www.kinonews.ru https://www.sports.ru https://feeds.bbci.co.uk https://rssexport.rbc.ru https://techcrunch.com https://www.theverge.com https://feeds.arstechnica.com https://www.sciencedaily.com https://www.nasa.gov; base-uri 'none'; form-action 'none'"
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https://neurohive.io https://cdn.3dnews.ru https://3dnews.ru https://naked-science.ru https://s3.twcstorage.ru/incrussia-media/ https://leonardo.osnova.io https://www.kinonews.ru https://www.sports.ru https://ichef.bbci.co.uk https://s0.rbk.ru https://techcrunch.com https://platform.theverge.com https://cdn.arstechnica.net https://www.sciencedaily.com https://www.nasa.gov https://assets.science.nasa.gov https://images-assets.nasa.gov; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://neurohive.io https://3dnews.ru https://naked-science.ru https://incrussia.ru https://vc.ru https://dtf.ru https://www.kinonews.ru https://www.sports.ru https://feeds.bbci.co.uk https://rssexport.rbc.ru https://techcrunch.com https://www.theverge.com https://feeds.arstechnica.com https://www.sciencedaily.com https://www.nasa.gov; base-uri 'none'; form-action 'none'"
   }
 }
