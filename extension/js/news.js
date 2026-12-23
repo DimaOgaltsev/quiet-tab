@@ -6,7 +6,8 @@ import { load, loadUntil } from './net.js';
 import { FEEDS, feedOf, topicsOf } from './feeds.js';
 
 const KEY = 'news';
-const FORMAT = 2; // сменить, когда в сохранённых новостях появляется новое: ленты обновятся сразу
+// Новости, сохранённые другой версией, загружаем заново: у неё могли быть другие разрешения и разбор лент.
+const { version: VERSION, content_security_policy: POLICY } = chrome.runtime.getManifest();
 const MINUTE = 60_000;
 const PER_FEED = 40;
 const GIST = 220; // знаков в кратком изложении
@@ -16,8 +17,8 @@ const loading = new Set();
 export const onNews = (listener) => listeners.add(listener);
 const announce = () => { for (const listener of listeners) listener(); };
 
-// { id ленты: { format, next: когда обновить, failed, stories: [{ url, title, text, time, topics, image, full }] } }
-// image: адрес картинки, '' — её нет, не задан — ещё не искали. full: уменьшенной копии нет, нужен оригинал.
+// { id ленты: { version, next: когда обновить, failed, stories: [{ url, title, text, time, topics, image, checked }] } }
+// checked: картинку уже искали, image — рабочий адрес или '', если её нет. До этого image — адрес из ленты.
 function read() {
   try {
     return JSON.parse(localStorage.getItem(KEY)) ?? {};
@@ -57,7 +58,7 @@ export function gist(description, title) {
 }
 
 // Картинки берём только с адресов, разрешённых в manifest.json: остальные браузер не пустит.
-const allowed = chrome.runtime.getManifest().content_security_policy.extension_pages
+const allowed = POLICY.extension_pages
   .match(/img-src ([^;]*)/)[1].split(' ').filter((start) => start.startsWith('https:'))
   .map((start) => start.replace(/\/?$/, '/'));
 const isPicture = (url) => allowed.some((start) => url?.startsWith(start)) && !/\.(mp4|webm|mp3)\b/i.test(url);
@@ -95,22 +96,26 @@ async function refreshFeed(id) {
   try {
     const feed = feedOf(id);
     const stories = parse(await (await load(feed.url)).text(), feed);
-    const known = new Map(read()[id]?.stories.map((story) => [story.url, story]));
+    const old = read()[id];
+    const known = new Map(old?.version === VERSION ? old.stories.map((story) => [story.url, story]) : []);
     result = {
       next: Date.now() + 30 * MINUTE,
-      stories: stories.map((story) => ({ image: known.get(story.url)?.image, full: known.get(story.url)?.full, ...story })),
+      stories: stories.map((story) => {
+        const { image, checked } = known.get(story.url) ?? {};
+        return checked ? { ...story, image, checked } : story;
+      }),
     };
   } catch {
     result = { next: Date.now() + 2 * MINUTE, failed: true, stories: read()[id]?.stories ?? [] };
   }
   loading.delete(id);
-  localStorage.setItem(KEY, JSON.stringify({ ...read(), [id]: { format: FORMAT, ...result } }));
+  localStorage.setItem(KEY, JSON.stringify({ ...read(), [id]: { version: VERSION, ...result } }));
 }
 
 export async function refreshNews() {
   if (!settings.news) return;
   const saved = read();
-  const stale = sources().filter((id) => !loading.has(id) && !(saved[id]?.format === FORMAT && saved[id].next > Date.now()));
+  const stale = sources().filter((id) => !loading.has(id) && !(saved[id]?.version === VERSION && saved[id].next > Date.now()));
   if (stale.length === 0) return;
   await Promise.all(stale.map(refreshFeed));
   announce();
@@ -118,11 +123,11 @@ export async function refreshNews() {
 
 // ---------- Картинки ----------
 
-export function remember({ source, url }, what) {
+export function rememberPicture({ source, url }, image) {
   const saved = read();
   const story = saved[source]?.stories.find((other) => other.url === url);
   if (!story) return;
-  Object.assign(story, what);
+  Object.assign(story, { image, checked: true });
   localStorage.setItem(KEY, JSON.stringify(saved));
 }
 
@@ -131,20 +136,18 @@ const searches = new Map();
 
 async function search(story) {
   try {
+    const { origin } = new URL(story.url);
+    if (!await chrome.permissions.contains({ origins: [`${origin}/*`] })) return '';
     const page = new DOMParser().parseFromString(await loadUntil(story.url, MARK), 'text/html');
     const url = page.querySelector('meta[property="og:image"], meta[name="og:image"]')?.content;
-    const image = isPicture(url) ? url : '';
-    remember(story, { image });
-    return image;
-  } catch {
-    return ''; // попробуем в следующей вкладке
-  }
+    if (isPicture(url)) return url;
+    rememberPicture(story, '');
+  } catch { /* нет связи: попробуем в следующей вкладке */ }
+  return '';
 }
 
-// Если в ленте картинок нет, берём ту, что издание указало на странице статьи.
-export async function findPicture(story) {
-  const feed = feedOf(story.source);
-  if (!feed.pages || new URL(story.url).origin !== new URL(feed.url).origin) return '';
+// Картинка, которую издание указало на странице статьи.
+export function findPicture(story) {
   if (!searches.has(story.url)) searches.set(story.url, search(story));
   return searches.get(story.url);
 }
@@ -227,13 +230,13 @@ export function cycleTaste(topic) {
 
 // ---------- Источники ----------
 
-const originOf = (id) => `${new URL(feedOf(id).url).origin}/*`;
+const originsOf = (id) => [feedOf(id).url, feedOf(id).site].filter(Boolean).map((url) => `${new URL(url).origin}/*`);
 
 export const defaultSources = () => FEEDS.filter((feed) => feed.on && feed.lang === language()).map((feed) => feed.id);
 
 // Вызывать прямо из обработчика щелчка: иначе Chrome не покажет запрос разрешения.
 export async function addSources(ids) {
-  const allowed = await chrome.permissions.request({ origins: [...new Set(ids.map(originOf))] });
+  const allowed = await chrome.permissions.request({ origins: [...new Set(ids.flatMap(originsOf))] });
   if (!allowed) return toast(t('newsDenied'));
   const saved = read();
   for (const id of ids) if (saved[id]?.failed) delete saved[id]; // повторить сразу, не дожидаясь срока
@@ -245,6 +248,8 @@ export async function addSources(ids) {
 export function removeSource(id) {
   const left = sources().filter((other) => other !== id);
   save({ newsSources: left });
-  if (!left.some((other) => originOf(other) === originOf(id))) chrome.permissions.remove({ origins: [originOf(id)] });
+  const needed = left.flatMap(originsOf);
+  const origins = originsOf(id).filter((origin) => !needed.includes(origin));
+  if (origins.length) chrome.permissions.remove({ origins });
   toast(t('sourceRemoved', feedOf(id).name), { label: t('restore'), run: () => addSources([id]) });
 }

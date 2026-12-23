@@ -10,7 +10,8 @@ import {
 import { editSite, hideSite, loadVisited, moveSite, visitedSites } from './visited.js';
 import { feedOf, smaller } from './feeds.js';
 import {
-  addSources, defaultSources, findPicture, newsState, onNews, opened, rate, refreshNews, remember, removeSource, topicNames, topStories,
+  addSources, defaultSources, findPicture, newsState, onNews, opened, rate, refreshNews, rememberPicture, removeSource,
+  topicNames, topStories,
 } from './news.js';
 
 const PREVIEW_COUNT = 8;
@@ -124,24 +125,27 @@ function timeAgo(time) {
   return new Intl.RelativeTimeFormat(locale(), { style: 'short', numeric: 'auto' }).format(-amount, unit);
 }
 
-// Пока картинка загружается или если её нет, на её месте значок темы.
-async function illustrate(card, story) {
-  const url = story.image ?? await findPicture(story);
-  if (!url) return;
-  const box = $('.story-picture', card);
-  const small = story.full ? url : smaller(url);
+const paint = (box, src) => new Promise((resolve) => {
   const img = h('img', {
-    alt: '', draggable: false, loading: 'lazy', referrerPolicy: 'no-referrer', src: small,
-    onload: () => {
-      box.classList.add('is-loaded');
-      if (img.src !== small) remember(story, { full: true });
-    },
-    onerror: () => {
-      if (small !== url && img.src === small) img.src = url;
-      else img.remove();
-    },
+    alt: '', draggable: false, loading: 'lazy', referrerPolicy: 'no-referrer', src,
+    onload: () => { box.classList.add('is-loaded'); resolve(true); },
+    onerror: () => { img.remove(); resolve(false); },
   });
   box.append(img);
+});
+
+// Карточка появляется сразу, картинка подгружается потом: из ленты, а если там нет или не открылась,
+// то со страницы статьи. Нет и там — остаётся значок темы.
+async function illustrate(card, story) {
+  const box = $('.story-picture', card);
+  if (story.checked) return story.image && paint(box, story.image);
+  for (const find of [() => story.image, () => findPicture(story)]) {
+    const url = await find();
+    if (!url) continue;
+    for (const version of new Set([smaller(url), url])) {
+      if (await paint(box, version)) return rememberPicture(story, version);
+    }
+  }
 }
 
 function storyCard(story) {

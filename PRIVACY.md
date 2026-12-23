@@ -28,7 +28,7 @@ If you turn on weather or news, the page contacts these services directly:
 | --- | --- | --- |
 | [Open-Meteo](https://open-meteo.com/en/terms) | The city name you search for and the coordinates of the chosen city | When you search for a city, then at most once an hour while you use the page |
 | News sites you selected | A request for their public feed | At most once every 30 minutes for each source while you use the page |
-| The same sites and their image servers | A request for the picture of a story. If the feed has no pictures, also a request for the article page, to find the picture address | When the story is shown to you |
+| The same sites and their image servers | A request for the picture of a story. If the feed has no picture for it, also a request for the article page, to find the picture address | When the story is shown to you |
 
 A failed request may be repeated sooner. Requests are sent without cookies. From picture requests a news site can tell which of its stories were shown to you. As with any request, the service sees your IP address and browser version, and its own policy applies. Your location, bookmarks, history, ratings and the list of news you opened are not sent. Requests to any other address are forbidden by the extension settings.
 

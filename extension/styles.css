@@ -82,7 +82,7 @@ main {
   --width: min(75rem, 100vw - 5rem);
   width: var(--width);
   margin-left: calc((100vw - var(--width)) / 2);
-  padding-block: clamp(4rem, 13vh, 9rem) 4rem;
+  padding-block: clamp(3.5rem, 6vh, 5rem) 2.5rem;
 }
 
 .quiet {
@@ -215,7 +215,7 @@ main {
 
 #groups {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  --gap: 2.25; grid-auto-rows: 1px; column-gap: 2rem; align-items: start; margin-top: 2.75rem;
+  --gap: 2.25; grid-auto-rows: 1px; column-gap: 2rem; align-items: start; margin-top: 2.25rem;
 }
 .group { position: relative; min-width: 0; }
 .group-head {

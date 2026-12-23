@@ -45,7 +45,7 @@ There is no server of ours, no analytics and no third-party code. Settings, My s
 The page goes online only in two cases, and only after you turn them on:
 
 - **Weather:** [Open-Meteo](https://open-meteo.com/) receives the city name you search for and the coordinates of the city you choose. The page does not detect your location.
-- **News:** feeds and pictures are loaded directly from the news sites you selected and their image servers, without cookies. If a feed has no pictures, the page reads the picture address from the article page. What you like and open is never sent to anyone: stories are chosen in your browser.
+- **News:** feeds and pictures are loaded directly from the news sites you selected and their image servers, without cookies. If the feed has no picture for a story, the page reads its address from the article page. What you like and open is never sent to anyone: stories are chosen in your browser.
 
 As with any request, these services see your IP address. The page cannot contact any other address: `content_security_policy` in `manifest.json` lists the allowed ones.
 
