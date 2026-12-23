@@ -1,0 +1,344 @@
+/* Каждый оттенок задаётся двумя числами: h (тон) и c (насыщенность).
+   Все остальные цвета считаются из них, отдельно для светлой и тёмной темы. */
+:root, [data-tone='mist'] { --h: 240; --c: 0.006; --h2: 270; }
+[data-tone='sage'] { --h: 155; --c: 0.014; --h2: 200; }
+[data-tone='linen'] { --h: 88; --c: 0.013; --h2: 50; }
+[data-tone='clay'] { --h: 35; --c: 0.015; --h2: 350; }
+[data-tone='graphite'] { --h: 0; --c: 0; --h2: 0; }
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(oklch(0.945 var(--c) var(--h)), oklch(0.205 var(--c) var(--h)));
+  --glow: light-dark(oklch(0.985 calc(var(--c) * 0.8) var(--h2)), oklch(0.275 calc(var(--c) * 1.6) var(--h2)));
+  --surface: light-dark(oklch(0.99 calc(var(--c) * 0.3) var(--h)), oklch(0.265 var(--c) var(--h)));
+  --hover: light-dark(oklch(0.3 calc(var(--c) * 2) var(--h) / 0.07), oklch(0.95 var(--c) var(--h) / 0.08));
+  --line: light-dark(oklch(0.3 calc(var(--c) * 2) var(--h) / 0.13), oklch(0.95 var(--c) var(--h) / 0.13));
+  --edge: light-dark(oklch(0.62 calc(var(--c) * 1.5) var(--h)), oklch(0.58 calc(var(--c) * 1.5) var(--h)));
+  --text: light-dark(oklch(0.27 calc(var(--c) * 1.4) var(--h)), oklch(0.93 calc(var(--c) * 0.5) var(--h)));
+  --muted: light-dark(oklch(0.475 calc(var(--c) * 1.6) var(--h)), oklch(0.74 var(--c) var(--h)));
+  --accent: light-dark(oklch(0.42 calc(var(--c) * 3.5) var(--h)), oklch(0.84 calc(var(--c) * 3) var(--h)));
+  --on-accent: light-dark(oklch(0.99 0 0), oklch(0.2 var(--c) var(--h)));
+  --danger: light-dark(oklch(0.48 0.13 27), oklch(0.77 0.1 27));
+  --shadow: 0 1px 2px oklch(0.2 0.02 var(--h) / 0.06), 0 12px 32px -12px oklch(0.2 0.02 var(--h) / 0.22);
+  --speed: 120ms;
+
+  font: 400 100%/1.4 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  accent-color: var(--accent);
+  scrollbar-color: var(--edge) transparent;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+:root[data-scale='s'] { font-size: 87.5%; }
+:root[data-scale='l'] { font-size: 112.5%; }
+
+*, ::before, ::after { box-sizing: border-box; }
+/* Chrome подключает к страницам расширений свой стиль с body { font-size: 75% }. */
+body { font: inherit; }
+body, h2, h3, p, ul, fieldset { margin: 0; padding: 0; border: 0; }
+ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note { flex: none; color: var(--muted); font-size: 0.8125rem; }
+.hint { color: var(--muted); font-size: 0.875rem; }
+.icon {
+  flex: none; width: 1.25rem; height: 1.25rem;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ---------- Фон ---------- */
+
+.backdrop {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  background: radial-gradient(90% 110% at 78% -12%, var(--glow), transparent 72%), var(--bg);
+}
+:root[data-photo] .backdrop { background: var(--preview) center / cover; }
+.backdrop img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 200ms;
+}
+.backdrop img.is-ready { opacity: 1; }
+:root:not([data-photo]) .backdrop img { display: none; }
+:root[data-photo] .backdrop::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--bg); opacity: var(--dim);
+}
+:root[data-photo] { --muted: light-dark(oklch(0.36 calc(var(--c) * 1.6) var(--h)), oklch(0.86 var(--c) var(--h))); }
+
+/* ---------- Каркас ---------- */
+
+main {
+  width: min(75rem, 100% - 5rem);
+  margin-inline: auto;
+  padding-block: clamp(4rem, 13vh, 9rem) 4rem;
+}
+
+.quiet {
+  display: grid; place-items: center; flex: none;
+  width: 1.75rem; height: 1.75rem; padding: 0;
+  border: 0; border-radius: 0.5rem; background: none; color: var(--muted);
+  transition: background var(--speed), color var(--speed), opacity var(--speed);
+}
+.quiet:hover { background: var(--hover); color: var(--text); }
+.quiet .icon { width: 1.0625rem; height: 1.0625rem; }
+
+.tune { position: absolute; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; }
+.tune .icon { width: 1.25rem; height: 1.25rem; }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem 3rem; flex-wrap: wrap; }
+:root:not([data-clock]) .clock,
+:root:not([data-search]) .search,
+:root:not([data-shelf]) .shelf,
+:root:not([data-clock], [data-search]) .top { display: none; }
+
+.clock { display: flex; align-items: flex-end; gap: 1.125rem; user-select: none; cursor: default; }
+.clock time {
+  font: 350 clamp(4rem, 7vw, 5.75rem)/0.76 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: -0.035em;
+}
+.clock p { color: var(--muted); line-height: 1.35; margin-bottom: -0.35rem; }
+.clock span { display: block; }
+
+/* ---------- Поиск ---------- */
+
+.search { position: relative; flex: 0 1 27rem; min-width: 16rem; }
+:root:not([data-clock]) .search { flex-grow: 1; }
+.search > .icon { position: absolute; left: 0.875rem; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+.search input {
+  width: 100%; height: 3rem; padding: 0 1rem 0 2.75rem;
+  border: 1px solid var(--line); border-radius: 0.875rem; background: var(--surface);
+  transition: border-color var(--speed);
+}
+.search input::placeholder, #editor input::placeholder { color: var(--muted); opacity: 1; }
+.search input:hover { border-color: var(--edge); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+
+#results {
+  position: absolute; z-index: 2; top: calc(100% + 0.375rem); left: 0; right: 0; padding: 0.375rem;
+  border: 1px solid var(--line); border-radius: 0.875rem; background: var(--surface); box-shadow: var(--shadow);
+}
+#results li { display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.625rem; border-radius: 0.5rem; cursor: pointer; }
+#results li .icon { width: 1rem; height: 1rem; color: var(--muted); }
+#results li[aria-selected='true'] { background: var(--hover); }
+#results .note { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Иконки сайтов ---------- */
+
+.favicon { display: grid; place-items: center; flex: none; width: 1rem; height: 1rem; }
+.favicon img { width: 100%; height: 100%; opacity: 0; }
+.favicon img.is-ready { opacity: 1; }
+/* Чёрные логотипы не должны пропадать на тёмном фоне. */
+:root[data-theme='dark'] .favicon .is-dark { filter: invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] .favicon .is-dark { filter: invert(1); }
+}
+.favicon.is-letter {
+  border-radius: 0.25rem; background: var(--line); color: var(--text);
+  font-size: 0.6875rem; font-weight: 600; line-height: 1;
+}
+
+/* ---------- Мои сайты ---------- */
+
+.shelf {
+  position: relative; margin-top: 2.5rem; padding: 0.5rem;
+  border: 1px solid var(--line); border-radius: 1.125rem; background: var(--surface);
+}
+#pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.25rem; }
+.pin { position: relative; }
+.pin a, .pin-add button {
+  display: grid; justify-items: center; gap: 0.625rem; width: 100%; padding: 1rem 0.5rem 0.75rem;
+  border: 0; border-radius: 0.75rem; background: none; font-size: 0.8125rem; transition: background var(--speed);
+}
+.pin:hover a, .pin:has(:focus-visible) a, .pin-add button:hover { background: var(--hover); }
+.pin .label, .pin-add .label { max-width: 100%; }
+.pin .favicon, .pin-add .icon { width: 1.75rem; height: 1.75rem; }
+.pin .favicon.is-letter { border-radius: 0.5rem; font-size: 0.9375rem; }
+.pin-add button { color: var(--muted); }
+.pin-add button:hover { color: var(--text); }
+.pin-add .icon { padding: 0.125rem; }
+.pin .quiet { position: absolute; top: 0.25rem; left: 0.25rem; width: 1.5rem; height: 1.5rem; opacity: 0; }
+.pin .quiet:last-child { left: auto; right: 0.25rem; }
+.pin:hover .quiet, .pin:has(:focus-visible) .quiet { opacity: 1; }
+.shelf .hint { grid-column: 2 / -1; align-self: center; padding: 0.5rem 1rem; }
+
+/* ---------- Закладки ---------- */
+
+#groups {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 2.5rem 2rem; align-items: start; margin-top: 2.75rem;
+}
+.group { position: relative; min-width: 0; }
+.group-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  min-height: 2.125rem; margin-bottom: 0.375rem; padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--line); cursor: grab;
+}
+.group-head h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 600; }
+.group > ul, .group > .more { margin-inline: -0.5rem; }
+.group > .hint { padding-block: 0.375rem; }
+
+.line { position: relative; display: flex; align-items: center; border-radius: 0.5rem; transition: background var(--speed); }
+.line:hover, .line:has(:focus-visible) { background: var(--hover); }
+.link a { display: flex; align-items: center; gap: 0.625rem; flex: 1; min-width: 0; padding: 0.375rem 0.5rem; border-radius: 0.5rem; font-size: 0.9375rem; }
+.tools { position: absolute; right: 0.125rem; display: flex; opacity: 0; transition: opacity var(--speed); }
+.line:hover .tools, .line:has(:focus-visible) .tools { opacity: 1; }
+.link:hover a, .link:has(:focus-visible) a { padding-right: 4rem; }
+.line:hover .subfolder-head, .line:has(:focus-visible) .subfolder-head { padding-right: 2.25rem; }
+
+.subfolder-head, .more {
+  display: flex; align-items: center; gap: 0.625rem; width: 100%; padding: 0.375rem 0.5rem;
+  border: 0; border-radius: 0.5rem; background: none; font-size: 0.9375rem; text-align: left; transition: background var(--speed);
+}
+.more:hover { background: var(--hover); }
+.subfolder-head .icon { width: 1rem; height: 1rem; color: var(--muted); transition: rotate var(--speed); }
+.subfolder-head[aria-expanded='true'] .icon { rotate: 90deg; }
+.subfolder ul { margin-left: 0.9375rem; padding-left: 0.625rem; border-left: 1px solid var(--line); }
+.more { width: calc(100% + 1rem); padding-left: 2.125rem; color: var(--muted); }
+
+.empty { grid-column: 1 / -1; display: grid; justify-items: start; gap: 1rem; max-width: 30rem; color: var(--muted); }
+
+.drop-before::before, .drop-after::before {
+  content: ''; position: absolute; z-index: 1; border-radius: 1px; background: var(--accent); pointer-events: none;
+}
+.link.drop-before::before, .link.drop-after::before { left: 0.5rem; right: 0.5rem; height: 2px; }
+.link.drop-before::before { top: -1px; }
+.link.drop-after::before { bottom: -1px; }
+.pin.drop-before::before, .pin.drop-after::before { top: 0.5rem; bottom: 0.5rem; width: 2px; }
+.pin.drop-before::before { left: -0.1875rem; }
+.pin.drop-after::before { right: -0.1875rem; }
+.group.drop-before::before, .group.drop-after::before { top: 0; bottom: 0; width: 2px; }
+.group.drop-before::before { left: -1rem; }
+.group.drop-after::before { right: -1rem; }
+.drop-into { outline: 2px solid var(--accent); }
+.group.drop-into { border-radius: 0.5rem; outline-offset: 0.625rem; }
+
+/* ---------- Кнопки и поля ---------- */
+
+.button {
+  padding: 0.375rem 0.875rem; border: 1px solid var(--line); border-radius: 0.625rem;
+  background: none; transition: background var(--speed);
+}
+.button:hover { background: var(--hover); }
+.button.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.button.primary:hover { background: color-mix(in oklch, var(--accent) 88%, var(--text)); }
+
+.switch {
+  appearance: none; flex: none; width: 2.375rem; height: 1.375rem; margin: 0; padding: 0.1875rem;
+  border-radius: 1rem; background: var(--edge); cursor: pointer; transition: background var(--speed);
+}
+.switch::before {
+  content: ''; display: block; width: 1rem; height: 1rem; border-radius: 50%;
+  background: light-dark(white, oklch(0.2 0 0)); transition: translate var(--speed);
+}
+.switch:checked { background: var(--accent); }
+.switch:checked::before { translate: 1rem 0; }
+
+/* ---------- Панель настроек ---------- */
+
+#panel {
+  font-size: 0.9375rem;
+  position: fixed; inset: 0 0 0 auto; width: min(24rem, 100vw); height: 100dvh; max-height: none;
+  margin: 0; padding: 0; border: 0; border-left: 1px solid var(--line);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+  overflow-y: auto; overscroll-behavior: contain;
+  translate: 1.5rem 0; opacity: 0;
+  transition: translate 160ms ease-out, opacity 160ms, display 160ms allow-discrete, overlay 160ms allow-discrete;
+}
+#panel:popover-open { translate: 0 0; opacity: 1; }
+@starting-style { #panel:popover-open { translate: 1.5rem 0; opacity: 0; } }
+
+#panel header {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1rem 0.75rem 1.5rem; background: var(--surface);
+}
+#panel h2, #editor h2 { font-size: 1.1875rem; font-weight: 600; }
+#panel section { display: grid; gap: 1rem; padding: 1rem 1.5rem 1.5rem; }
+#panel section + section { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+#panel h3 { font-size: 0.9375rem; font-weight: 600; }
+#panel legend { padding: 0; margin-bottom: 0.4375rem; }
+#panel section > .button { justify-self: start; }
+
+.row { display: flex; align-items: center; gap: 0.75rem; min-height: 1.75rem; }
+.row > span:first-child { flex: 1; }
+.row input[type='range'] { width: 7.5rem; margin: 0; }
+.row output { width: 2.25rem; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: 0.5rem; }
+
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0.1875rem; border-radius: 0.75rem; background: var(--hover); }
+.segments legend { float: left; width: 100%; }
+fieldset.segments { position: relative; margin-top: 1.8125rem; }
+fieldset.segments legend { position: absolute; top: -1.8125rem; left: 0; }
+.segments label { position: relative; cursor: pointer; }
+.segments span { display: block; padding: 0.3125rem 0.25rem; border-radius: 0.5625rem; text-align: center; }
+.segments input, .tones input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.segments input:checked + span { background: light-dark(white, oklch(0.4 var(--c) var(--h))); box-shadow: 0 1px 2px oklch(0 0 0 / 0.12); }
+.segments input:focus-visible + span, .tones input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tones label { position: relative; display: inline-block; margin-right: 0.75rem; }
+.tones span {
+  display: block; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: linear-gradient(135deg,
+    light-dark(oklch(0.95 calc(var(--c) * 1.6) var(--h2)), oklch(0.5 calc(var(--c) * 2.5) var(--h2))),
+    light-dark(oklch(0.8 calc(var(--c) * 2.8) var(--h)), oklch(0.3 calc(var(--c) * 2.5) var(--h))));
+}
+.tones input:checked + span { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
+
+.check {
+  display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0.5rem;
+  margin-inline: -0.5rem; padding-left: calc(0.5rem + var(--depth) * 1.25rem);
+  border-radius: 0.5rem; cursor: pointer;
+}
+.check:hover { background: var(--hover); }
+.check input { width: 1rem; height: 1rem; margin: 0; }
+
+#hidden-list { display: grid; gap: 0.375rem; }
+#hidden-list li { display: flex; align-items: center; gap: 0.75rem; }
+#hidden-list .button { padding: 0.1875rem 0.625rem; font-size: 0.875rem; }
+
+/* ---------- Окно правки ---------- */
+
+#editor {
+  width: min(27rem, 100vw - 2rem); padding: 1.5rem;
+  border: 1px solid var(--line); border-radius: 1.125rem;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+#editor::backdrop { background: oklch(0.15 0.01 var(--h) / 0.35); }
+#editor form { display: grid; gap: 1rem; }
+#editor label { display: grid; gap: 0.375rem; font-size: 0.875rem; }
+#editor input, #editor select {
+  width: 100%; height: 2.5rem; padding: 0 0.75rem; font-size: 1rem;
+  border: 1px solid var(--edge); border-radius: 0.625rem; background: var(--surface);
+}
+#editor-error { color: var(--danger); font-size: 0.875rem; }
+#editor-error:empty, #editor-note:empty { display: none; }
+#editor footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem; }
+
+/* ---------- Уведомление ---------- */
+
+#toast {
+  inset: auto 0 1.5rem; width: fit-content; max-width: min(34rem, 100vw - 2rem); margin: 0 auto;
+  padding: 0.625rem 0.75rem 0.625rem 1.125rem; border: 0; border-radius: 0.875rem;
+  background: var(--text); color: var(--bg); box-shadow: var(--shadow);
+}
+#toast:popover-open { display: flex; align-items: center; gap: 1rem; }
+#toast button { flex: none; padding: 0.25rem 0.625rem; border: 0; border-radius: 0.5rem; background: none; font-weight: 600; }
+#toast button:hover { background: color-mix(in oklch, var(--bg) 18%, transparent); }
+#toast button:focus-visible { outline-color: var(--bg); }
+
+@media (width < 44rem) {
+  main { width: calc(100% - 2.5rem); }
+  .search { flex: 1 1 100%; }
+}
+@media (hover: none) {
+  .tools, .pin .quiet { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0s !important; }
+}

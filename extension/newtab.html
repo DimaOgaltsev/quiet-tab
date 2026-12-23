@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Новая вкладка</title>
+  <script src="js/boot.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="icons/32.png">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.75" cy="8.75" r="5.25"/><path d="m12.75 12.75 4 4"/></symbol>
+    <symbol id="i-open" viewBox="0 0 20 20"><path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9m0-9-9 9"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 20 20"><path d="m4 16 .75-3.25 8.5-8.5a1.6 1.6 0 0 1 2.5 2.5l-8.5 8.5L4 16Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 20 20"><path d="m8 5.5 4.5 4.5L8 14.5"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 20 20"><path d="M3 6.5h7.5m4 0H17M3 13.5h2.5m4 0H17"/><circle cx="12.5" cy="6.5" r="2"/><circle cx="7.5" cy="13.5" r="2"/></symbol>
+  </svg>
+
+  <div class="backdrop" aria-hidden="true"><img id="photo" alt=""></div>
+
+  <button type="button" class="quiet tune" popovertarget="panel" aria-label="Настройки" title="Настройки">
+    <svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg>
+  </button>
+
+  <main>
+    <header class="top">
+      <div class="clock">
+        <time id="time"></time>
+        <p><span id="weekday"></span><span id="day"></span></p>
+      </div>
+      <div class="search" role="search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="query" type="text" role="combobox" aria-label="Поиск в интернете и закладках"
+          aria-controls="results" aria-expanded="false" aria-autocomplete="list"
+          placeholder="Поиск в интернете и закладках" autocomplete="off" spellcheck="false">
+        <ul id="results" role="listbox" aria-label="Варианты" hidden></ul>
+      </div>
+    </header>
+
+    <nav class="shelf" aria-label="Мои сайты"><ul id="pins"></ul></nav>
+    <div id="groups"></div>
+  </main>
+
+  <aside id="panel" popover aria-label="Настройки">
+    <form>
+      <header>
+        <h2>Настройки</h2>
+        <button type="button" class="quiet" popovertarget="panel" popovertargetaction="hide" aria-label="Закрыть" title="Закрыть">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </header>
+
+      <section>
+        <h3>Оформление</h3>
+        <fieldset class="segments">
+          <legend>Тема</legend>
+          <label><input type="radio" name="theme" value="auto"><span>Авто</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Светлая</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Тёмная</span></label>
+        </fieldset>
+        <fieldset class="tones">
+          <legend>Оттенок</legend>
+          <label title="Туман"><input type="radio" name="tone" value="mist" aria-label="Туман"><span data-tone="mist"></span></label>
+          <label title="Шалфей"><input type="radio" name="tone" value="sage" aria-label="Шалфей"><span data-tone="sage"></span></label>
+          <label title="Лён"><input type="radio" name="tone" value="linen" aria-label="Лён"><span data-tone="linen"></span></label>
+          <label title="Глина"><input type="radio" name="tone" value="clay" aria-label="Глина"><span data-tone="clay"></span></label>
+          <label title="Графит"><input type="radio" name="tone" value="graphite" aria-label="Графит"><span data-tone="graphite"></span></label>
+        </fieldset>
+        <fieldset class="segments">
+          <legend>Размер</legend>
+          <label><input type="radio" name="scale" value="s"><span>Мельче</span></label>
+          <label><input type="radio" name="scale" value="m"><span>Обычный</span></label>
+          <label><input type="radio" name="scale" value="l"><span>Крупнее</span></label>
+        </fieldset>
+        <div class="row">
+          <span>Фото на фоне</span>
+          <span class="actions">
+            <button type="button" class="button" id="photo-remove">Убрать</button>
+            <button type="button" class="button" id="photo-pick">Выбрать фото</button>
+          </span>
+          <input type="file" id="photo-file" accept="image/*" hidden>
+        </div>
+        <label class="row" id="dim-row"><span>Приглушить фото</span>
+          <input type="range" name="dim" min="40" max="90" step="5"><output id="dim-value"></output></label>
+      </section>
+
+      <section>
+        <h3>На странице</h3>
+        <label class="row"><span>Часы и дата</span><input type="checkbox" class="switch" name="clock"></label>
+        <label class="row"><span>Поиск</span><input type="checkbox" class="switch" name="search"></label>
+        <label class="row"><span>Мои сайты</span><input type="checkbox" class="switch" name="shelf"></label>
+        <label class="row"><span>Часто посещаемые</span><input type="checkbox" class="switch" name="sites"></label>
+        <label class="row" id="count-row"><span>Сколько сайтов</span>
+          <input type="range" name="siteCount" min="4" max="12"><output id="count-value"></output></label>
+        <label class="row"><span>Открывать ссылки в новой вкладке</span><input type="checkbox" class="switch" name="newTab"></label>
+      </section>
+
+      <section>
+        <h3>Папки закладок</h3>
+        <p class="hint">Отмеченные папки видны на странице. Чтобы поменять порядок, перетащите заголовок группы.</p>
+        <div id="folders"></div>
+        <button type="button" class="button" id="manager">Открыть диспетчер закладок</button>
+      </section>
+
+      <section id="hidden-section">
+        <h3>Убрано со страницы</h3>
+        <p class="hint">В закладках и истории Chrome всё это осталось.</p>
+        <ul id="hidden-list"></ul>
+      </section>
+    </form>
+  </aside>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form>
+      <h2 id="editor-title"></h2>
+      <label>Адрес<input name="url" type="text" inputmode="url" placeholder="example.com" autocomplete="off" spellcheck="false" required aria-describedby="editor-error"></label>
+      <label>Название<input name="title" type="text" placeholder="Если не заполнить, будет имя сайта" autocomplete="off"></label>
+      <label id="editor-folder">Папка<select name="parent"></select></label>
+      <p id="editor-note" class="hint"></p>
+      <p id="editor-error" role="alert"></p>
+      <footer>
+        <button type="button" class="button" id="editor-cancel">Отмена</button>
+        <button type="submit" class="button primary">Сохранить</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status"></div>
+</body>
+</html>
